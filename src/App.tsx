@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useRef, useMemo, useCallback, useDeferredValue } from "react";
 import { truncateText } from "./lib/truncateText";
 import { useIncrementalList } from "./hooks/useIncrementalList";
 import useBarcodeScanner from "./core/useBarcodeScanner";
@@ -100,6 +100,7 @@ import {
   setDoc,
   getDoc,
   getDocs,
+  Timestamp,
   doc,
   deleteDoc,
   query,
@@ -741,14 +742,54 @@ export default function App() {
     };
   }, [user]);
 
+  // Safety net for very old sales whose `date` was not saved as a number (the date-window
+  // query below only matches numbers). Checked once per login: ~2 reads when there are none.
+  // Matching sales are shown with a converted date; the stored data is never modified.
+  const [legacyTransactions, setLegacyTransactions] = useState<any[]>([]);
+  useEffect(() => {
+    setLegacyTransactions([]);
+    if (!user) return;
+    let active = true;
+    const transactionsRef = collection(db, "users", user.uid, "transactions");
+    const toMillis = (value: any) =>
+      typeof value === "string" ? Date.parse(value) : typeof value?.toMillis === "function" ? value.toMillis() : NaN;
+    Promise.all([
+      getDocs(query(transactionsRef, where("date", ">=", ""))),
+      getDocs(query(transactionsRef, where("date", ">=", new Timestamp(0, 0)))),
+    ])
+      .then(([asText, asTimestamp]) => {
+        if (!active) return;
+        const legacy = [...asText.docs, ...asTimestamp.docs]
+          .map((doc) => ({ id: doc.id, ...doc.data(), date: toMillis(doc.data().date) }))
+          .filter((transaction) => Number.isFinite(transaction.date));
+        if (legacy.length) setLegacyTransactions(legacy);
+      })
+      .catch((error) => console.error("LEGACY TRANSACTIONS", error));
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  const [windowTransactions, setWindowTransactions] = useState<any[]>([]);
+  useEffect(() => setWindowTransactions([]), [user]);
+
   useEffect(() => {
     if (!user) return;
     return onSnapshot(
       query(collection(db, "users", user.uid, "transactions"), where("date", ">=", transactionsFrom), orderBy("date", "desc")),
-      (snapshot) => setTransactions(snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }))),
+      (snapshot) => setWindowTransactions(snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }))),
       (error) => handleFirestoreError(error)
     );
   }, [user, transactionsFrom]);
+
+  useEffect(() => {
+    if (!legacyTransactions.length) {
+      setTransactions(windowTransactions);
+      return;
+    }
+    const legacy = legacyTransactions.filter((transaction) => transaction.date >= transactionsFrom);
+    setTransactions(legacy.length ? [...windowTransactions, ...legacy].sort((a, b) => b.date - a.date) : windowTransactions);
+  }, [windowTransactions, legacyTransactions, transactionsFrom]);
 
   // Checkout & Receipt States
   const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState(false);
@@ -881,20 +922,24 @@ export default function App() {
     () => ["Semua", ...[...new Set(products.map((p) => (p.category || "Umum").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b))],
     [products]
   );
+  // Typing stays instant; the list follows a moment later.
+  const deferredPosSearch = useDeferredValue(manualSearch);
   const posProducts = useMemo(() => {
+    const manualSearch = deferredPosSearch;
     const query = manualSearch.toLowerCase();
     return products.filter(
       (p) =>
         (posCategory === "Semua" || (p.category || "Umum").trim() === posCategory) &&
         (p.name.toLowerCase().includes(query) || p.barcode.includes(manualSearch))
     );
-  }, [products, manualSearch, posCategory]);
+  }, [products, deferredPosSearch, posCategory]);
   const [scannerBuffer, setScannerBuffer] = useState("");
   const [stockCategory, setStockCategory] = useState("Semua");
   const [stockSort, setStockSort] = useState("az");
 
+  const deferredStockSearch = useDeferredValue(stockSearch);
   const stockProducts = useMemo(() => {
-    const keyword = stockSearch.toLowerCase();
+    const keyword = deferredStockSearch.toLowerCase();
     return products
       .filter((p) => {
         const matchSearch =
@@ -918,9 +963,9 @@ export default function App() {
             return 0;
         }
       });
-  }, [products, stockSearch, stockCategory, stockSort]);
-  const stockPage = useIncrementalList(stockProducts, 50, `${stockSearch}|${stockCategory}|${stockSort}`);
-  const posPage = useIncrementalList(posProducts, 60, `${manualSearch}|${posCategory}`);
+  }, [products, deferredStockSearch, stockCategory, stockSort]);
+  const stockPage = useIncrementalList(stockProducts, 30, `${deferredStockSearch}|${stockCategory}|${stockSort}`);
+  const posPage = useIncrementalList(posProducts, 60, `${deferredPosSearch}|${posCategory}`);
 
   const barcodeRef = useRef<HTMLInputElement>(null);
   const addProductBarcodeRef = useRef<HTMLInputElement>(null);

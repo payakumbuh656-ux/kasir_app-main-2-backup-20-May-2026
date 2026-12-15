@@ -136,10 +136,9 @@ export default function AppSidebar({
             type="button"
             onClick={() => setExpanded((value) => !value)}
             title={expanded ? "Ciutkan menu" : "Buka menu"}
-            className={`w-full flex items-center gap-3 rounded-xl text-sm font-semibold transition-colors ${row} ${idle}`}
+            className={`w-full flex items-center rounded-xl py-2.5 transition-colors ${expanded ? "px-3" : "justify-center"} ${idle}`}
           >
             {expanded ? <ChevronsLeft size={20} /> : <ChevronsRight size={20} />}
-            {expanded && <span>Ciutkan</span>}
           </button>
         </div>
       </aside>

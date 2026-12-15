@@ -89,7 +89,7 @@ export default function StaffModal({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/40 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/40">
       <div className="flex min-h-full items-center justify-center p-6">
         <div className="my-6 w-full max-w-xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_25px_60px_rgba(15,23,42,0.20)]">
           <div className="border-b border-slate-200 px-8 py-7">

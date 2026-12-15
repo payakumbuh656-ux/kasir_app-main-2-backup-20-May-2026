@@ -70,7 +70,7 @@ export default function ActivitySummary({
       <button
         type="button"
         onClick={() => onFilterChange("EDIT")}
-        className={`sm:col-span-2 rounded-2xl border border-indigo-100 bg-gradient-to-r from-indigo-50 to-violet-50 p-5 text-left transition-all duration-200 hover:-translate-y-1 hover:shadow-lg active:scale-[0.98] ${
+        className={`sm:col-span-2 rounded-2xl border border-indigo-100 bg-indigo-50 p-5 text-left transition-all duration-200 hover:-translate-y-1 hover:shadow-lg active:scale-[0.98] ${
           activeFilter === "EDIT" ? "ring-2 ring-indigo-500 shadow-lg" : ""
         }`}
       >

@@ -34,7 +34,7 @@ export default function CashOverview({
     <section aria-label="Ringkasan kas dan metode pembayaran" className="mb-8 grid grid-cols-1 gap-5 xl:grid-cols-2">
       <article
         aria-labelledby="cash-today-title"
-        className="min-w-0 rounded-3xl border border-indigo-500/30 bg-gradient-to-br from-indigo-600 to-indigo-800 p-5 text-white shadow-sm sm:p-6"
+        className="min-w-0 rounded-3xl border border-indigo-500/30 bg-indigo-600 p-5 text-white shadow-sm sm:p-6"
       >
         <div className="flex items-start justify-between gap-4">
           <div>

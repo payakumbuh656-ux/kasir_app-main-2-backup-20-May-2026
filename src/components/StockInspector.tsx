@@ -194,7 +194,7 @@ export default function StockInspector({
         </div>
       </div>
       {/* ================= HERO ================= */}
-      <div className="bg-gradient-to-br from-indigo-600 via-indigo-700 to-blue-700 p-6 text-white">
+      <div className="bg-indigo-600 p-6 text-white">
         <p className="text-xs font-semibold uppercase tracking-[0.25em] text-indigo-100">Nilai Inventaris</p>
 
         <h1 className="mt-3 text-4xl font-black">Rp {inventoryValue.toLocaleString("id-ID")}</h1>
@@ -202,7 +202,7 @@ export default function StockInspector({
         <p className="mt-2 text-sm text-indigo-100">Total inventory asset based on current stock.</p>
 
         <div className="mt-6 grid grid-cols-2 gap-3">
-          <div className="rounded-2xl bg-white/10 p-4 backdrop-blur">
+          <div className="rounded-2xl bg-white/10 p-4">
             <div className="flex items-center gap-2 text-indigo-100">
               <Wallet size={16} />
 
@@ -212,7 +212,7 @@ export default function StockInspector({
             <h3 className="mt-3 text-lg font-bold">Rp {modal.toLocaleString("id-ID")}</h3>
           </div>
 
-          <div className="rounded-2xl bg-white/10 p-4 backdrop-blur">
+          <div className="rounded-2xl bg-white/10 p-4">
             <div className="flex items-center gap-2 text-indigo-100">
               <BadgeDollarSign size={16} />
 

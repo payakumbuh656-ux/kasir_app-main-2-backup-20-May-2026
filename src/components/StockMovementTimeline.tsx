@@ -211,8 +211,8 @@ export default function StockMovementTimeline({ movements }: Props) {
       <div ref={timelineRef} className="max-h-[430px] overflow-y-auto overscroll-contain">
         {movements.length === 0 ? (
           <div className="p-6">
-            <div className="rounded-3xl border border-slate-200 bg-gradient-to-b from-white to-slate-50 p-8 text-center shadow-sm">
-              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-[28px] bg-gradient-to-br from-indigo-50 to-indigo-100 shadow-inner ring-1 ring-indigo-100">
+            <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-[28px] bg-indigo-50 shadow-inner ring-1 ring-indigo-100">
                 <History size={34} strokeWidth={2.2} className="text-indigo-600" />
               </div>
 
@@ -230,7 +230,7 @@ export default function StockMovementTimeline({ movements }: Props) {
         ) : (
           Object.entries(groupedMovements as Record<string, StockMovement[]>).map(([group, items]) => (
             <div key={group}>
-              <div className="z-10 border-y border-slate-200 bg-slate-50/95 backdrop-blur">
+              <div className="z-10 border-y border-slate-200 bg-slate-50/95">
                 <div className="px-6 py-4">
                   <h3 className="text-sm font-black uppercase tracking-[0.18em] text-slate-500">{group}</h3>
 

@@ -169,7 +169,7 @@ export default function StaffSettings({ showToast }: StaffSettingsProps) {
 
           <button
             onClick={() => setIsAddStaffOpen(true)}
-            className="inline-flex h-12 items-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 font-semibold text-white shadow-[0_10px_25px_rgba(79,70,229,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_35px_rgba(79,70,229,0.38)] active:scale-95"
+            className="inline-flex h-12 items-center gap-2 rounded-2xl bg-indigo-600 px-6 font-semibold text-white shadow-[0_10px_25px_rgba(79,70,229,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_35px_rgba(79,70,229,0.38)] active:scale-95"
           >
             <Plus size={18} />
             Tambah Staff
@@ -187,7 +187,7 @@ export default function StaffSettings({ showToast }: StaffSettingsProps) {
               </p>
             </div>
 
-            <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-indigo-50 to-violet-100">
+            <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-indigo-50">
               <Users size={42} className="text-indigo-600" />
             </div>
           </div>

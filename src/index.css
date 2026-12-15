@@ -165,3 +165,14 @@ body {
   /* Larger touch targets on tablets */
   button, [role="button"], select { touch-action: manipulation; }
 }
+
+/* App loader (CSS only, GPU-friendly transforms) */
+@keyframes loader-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.92); } }
+@keyframes loader-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+@keyframes loader-dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+.loader-logo { animation: loader-breathe 1.6s ease-in-out infinite; }
+.loader-bar { animation: loader-slide 1.2s ease-in-out infinite; }
+.loader-dots::after { content: ""; display: inline-block; width: 1em; text-align: left; animation: loader-dots 1.2s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .loader-logo, .loader-bar, .loader-dots::after { animation: none; }
+}

@@ -57,17 +57,17 @@ export default function RestockModal({
   const difference = physicalStock - baseStock;
   const unit = (currentUnit ?? "PCS").toUpperCase();
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-6 md:p-10 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-6 md:p-10 overflow-hidden">
       <div className="flex min-h-full items-center justify-center">
         <div className="w-full max-w-[500px] rounded-[28px] overflow-hidden bg-white shadow-[0_30px_80px_rgba(15,23,42,0.18)]">
-          <div className="relative overflow-hidden rounded-t-[28px] rounded-b-[18px] bg-gradient-to-br from-indigo-700 via-indigo-600 to-violet-500 shadow-[inset_0_-1px_0_rgba(255,255,255,0.08)]">
+          <div className="relative overflow-hidden rounded-t-[28px] rounded-b-[18px] bg-indigo-600 shadow-[inset_0_-1px_0_rgba(255,255,255,0.08)]">
             <div className="absolute -right-20 -top-20 h-52 w-52 rounded-full bg-white/10 blur-3xl" />
 
             <div className="absolute -left-20 -bottom-20 h-40 w-40 rounded-full bg-violet-300/20 blur-3xl" />
 
             <div className="relative px-7 pt-5 pb-5">
               <div className="flex items-center gap-5">
-                <div className="flex h-[64px] w-[64px] shrink-0 items-center justify-center rounded-[18px] border border-white/20 bg-white/10 backdrop-blur-xl shadow-lg">
+                <div className="flex h-[64px] w-[64px] shrink-0 items-center justify-center rounded-[18px] border border-white/20 bg-white/10 shadow-lg">
                   <Scale size={32} strokeWidth={2.2} className="text-white" />
                 </div>
 

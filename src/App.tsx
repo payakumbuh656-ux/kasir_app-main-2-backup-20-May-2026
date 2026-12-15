@@ -19,6 +19,8 @@ import { filterHistoryTransactions, getHistoryRange, getHistorySales, type Histo
 import { formatReceipt } from "./modules/receipt/receiptFormatter";
 import { PrinterService } from "./modules/receipt/printer/PrinterService";
 import LoginScreen from "./components/auth/LoginScreen";
+import SalesChart from "./components/dashboard/SalesChart";
+import AppLoader from "./components/layout/AppLoader";
 import AppSidebar from "./components/layout/AppSidebar";
 import { GoogleSignIn } from "@capawesome/capacitor-google-sign-in";
 
@@ -1590,7 +1592,7 @@ export default function App() {
     if (!isDeleteModalOpen) return null;
 
     return (
-      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
+      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
         <div className="bg-white rounded-3xl p-8 w-full max-w-md shadow-2xl">
           <h2 className="text-2xl font-bold text-slate-800 mb-3">Hapus Produk?</h2>
 
@@ -1643,12 +1645,7 @@ export default function App() {
 
   if (loadingStore) {
     return (
-      <div className="h-dvh flex items-center justify-center bg-slate-900 text-white">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold">Memuat data toko...</h2>
-          <p className="text-slate-400 mt-2">Mohon tunggu sebentar</p>
-        </div>
-      </div>
+      <AppLoader />
     );
   }
 
@@ -2378,12 +2375,12 @@ export default function App() {
           <div className="p-4 md:p-6 xl:p-8 overflow-y-auto flex-1 animate-in fade-in duration-300">
             <header className="flex flex-col md:flex-row justify-between md:items-center gap-4 mb-8">
               <div>
-                <h1 className={`text-2xl font-bold ${darkMode ? "text-indigo-400" : "text-indigo-600"}`}>
-                  Gudang & Stok Barang
+                <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
+                  Stok Barang
                 </h1>
 
                 <p className={`text-sm ${darkMode ? "text-slate-400" : "text-slate-500"}`}>
-                  Kelola katalog produk minimarket Anda.
+                  Kelola katalog, harga, dan stok barang.
                 </p>
               </div>
 
@@ -2501,8 +2498,8 @@ export default function App() {
                         <tr>
                           <th className="hidden xl:table-cell px-4 xl:px-6 py-4 text-xs font-bold text-slate-400 uppercase">Barcode</th>
                           <th className="px-4 xl:px-6 py-4 text-xs font-bold text-slate-400 uppercase">Nama Barang</th>
-                          <th className="hidden xl:table-cell px-4 xl:px-6 py-4 text-xs font-bold text-slate-400 uppercase">Supplier</th>
-                          <th className="hidden xl:table-cell px-4 xl:px-6 py-4 text-xs font-bold text-slate-400 uppercase">Kategori</th>
+                          <th className="hidden 2xl:table-cell px-4 xl:px-6 py-4 text-xs font-bold text-slate-400 uppercase">Supplier</th>
+                          <th className="hidden 2xl:table-cell px-4 xl:px-6 py-4 text-xs font-bold text-slate-400 uppercase">Kategori</th>
                           <th className="px-4 xl:px-6 py-4 text-xs font-bold text-slate-400 uppercase text-right">Modal</th>
                           <th className="px-4 xl:px-6 py-4 text-xs font-bold text-slate-400 uppercase text-right">
                             Harga Jual
@@ -2571,12 +2568,12 @@ export default function App() {
                                   {p.barcode && <p className="xl:hidden font-mono text-[10px] text-slate-400">{p.barcode}</p>}
                                 </div>
                               </td>
-                              <td className="hidden xl:table-cell px-4 xl:px-6 py-4 max-w-[220px]">
+                              <td className="hidden 2xl:table-cell px-4 xl:px-6 py-4 max-w-[220px]">
                                 <p title={p.supplier} className="truncate text-xs uppercase text-slate-500">
                                   {p.supplier || "-"}
                                 </p>
                               </td>
-                              <td className="hidden xl:table-cell px-4 xl:px-6 py-4">
+                              <td className="hidden 2xl:table-cell px-4 xl:px-6 py-4">
                                 <span className="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-600">
                                   {p.category}
                                 </span>
@@ -2686,20 +2683,20 @@ export default function App() {
             )}
 
             {isAddingProduct && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 md:p-8">
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 md:p-8">
                 <div
                   className={`w-full max-w-lg overflow-hidden rounded-[28px] animate-in zoom-in-95 duration-200 ${
                     darkMode ? "bg-slate-900 text-slate-100" : "bg-white"
                   }`}
                 >
-                  <div className="relative mb-6 overflow-hidden bg-gradient-to-br from-indigo-700 via-indigo-600 to-violet-500">
+                  <div className="relative mb-6 overflow-hidden bg-indigo-600">
                     <div className="absolute -right-20 -top-20 h-52 w-52 rounded-full bg-white/10 blur-3xl" />
 
                     <div className="absolute -left-20 -bottom-20 h-40 w-40 rounded-full bg-violet-300/20 blur-3xl" />
 
                     <div className="relative flex items-start justify-between px-7 pt-5 pb-5">
                       <div className="flex items-center gap-5 min-w-0">
-                        <div className="flex h-[64px] w-[64px] shrink-0 items-center justify-center rounded-[18px] border border-white/20 bg-white/10 backdrop-blur-xl shadow-lg">
+                        <div className="flex h-[64px] w-[64px] shrink-0 items-center justify-center rounded-[18px] border border-white/20 bg-white/10 shadow-lg">
                           {editingProduct ? (
                             <Edit2 size={32} strokeWidth={2.2} className="text-white" />
                           ) : (
@@ -2993,7 +2990,7 @@ export default function App() {
           <div className="w-full max-w-[1800px] mx-auto px-4 sm:px-5 md:px-6 lg:px-8 xl:px-10 2xl:px-12 py-6 overflow-y-auto flex-1 animate-in slide-in-from-bottom duration-500">
             <header className="flex flex-wrap items-center justify-between gap-4 mb-6">
               <div>
-                <h1 className={`text-2xl font-bold ${textPrimary}`}>Riwayat Penjualan</h1>
+                <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">Riwayat Penjualan</h1>
 
                 <p className={`text-sm ${textSecondary}`}>Semua transaksi yang sudah selesai.</p>
 
@@ -3002,7 +2999,7 @@ export default function App() {
               <button
                 onClick={handleDeleteAllTransactions}
                 disabled={historyDeleteBusy || historyDeleteAllBusy}
-                className="px-5 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-2xl font-semibold shadow-lg hover:shadow-xl transition-all disabled:cursor-wait disabled:opacity-60"
+                className="ui-btn border-[1.5px] border-red-200 bg-white text-red-600 hover:bg-red-50 disabled:cursor-wait"
               >
                 🗑 Hapus Semua
               </button>
@@ -3168,48 +3165,46 @@ export default function App() {
         )}
 
         {view === "dashboard" && canAccess("dashboard") && (
-          <div className="p-8 overflow-y-auto flex-1 animate-in fade-in duration-300">
-            <header className="mb-8">
-              <div className="flex justify-between items-center mb-6">
-                <select className="px-4 py-2 rounded-xl border border-slate-200 bg-white font-semibold shadow-sm">
-                  <option>Semua Cabang</option>
-                </select>
-
-                <select
-                  value={ownerPeriod}
-                  onChange={(e) => setOwnerPeriod(e.target.value)}
-                  className="px-4 py-2 rounded-xl border border-slate-200 bg-white font-semibold shadow-sm"
-                >
-                  <option value="today">Hari Ini</option>
-                  <option value="month">Bulan Ini</option>
-                  <option value="year">Tahun Ini</option>
-                </select>
+          <div className="p-4 md:p-6 xl:p-8 overflow-y-auto flex-1">
+            <header className="flex flex-wrap items-end justify-between gap-4 mb-6">
+              <div>
+                <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">Laporan Penjualan</h1>
+                <p className="text-sm text-slate-500">Ringkasan penjualan, keuntungan, dan kas.</p>
               </div>
 
-              <div>
-                <h1 className={`text-4xl font-black ${darkMode ? "text-white" : "text-indigo-600"}`}>
-                  Dashboard Penjualan
-                </h1>
-
-                <p className={`text-sm ${darkMode ? "text-slate-400" : "text-slate-500"}`}>
-                  Pantau performa seluruh outlet secara realtime.
-                </p>
+              <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
+                {[
+                  { value: "today", label: "Hari Ini" },
+                  { value: "month", label: "Bulan Ini" },
+                  { value: "year", label: "Tahun Ini" },
+                ].map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => setOwnerPeriod(option.value)}
+                    className={`rounded-lg px-4 py-1.5 text-sm font-semibold transition-colors ${
+                      ownerPeriod === option.value ? "bg-indigo-600 text-white" : "text-slate-500 hover:text-slate-900"
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
               </div>
             </header>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 mb-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 mb-6">
               <div
-                className={`rounded-3xl border p-4 transition-all duration-300 hover:shadow-lg ${
+                className={`rounded-2xl border p-5 ${
                   darkMode ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200"
                 }`}
               >
                 <div className="flex items-center gap-5">
-                  <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center shadow-lg flex-shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center flex-shrink-0">
                     <DollarSign size={18} className="text-white" />
                   </div>
 
                   <div className="flex-1">
-                    <p className="text-sm font-bold uppercase tracking-wide text-slate-500">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                       {ownerPeriod === "today"
                         ? "Penjualan Hari Ini"
                         : ownerPeriod === "month"
@@ -3217,7 +3212,7 @@ export default function App() {
                           : "Penjualan Tahun Ini"}
                     </p>
 
-                    <h2 className="text-[22px] leading-none font-black text-indigo-600 mt-1 whitespace-nowrap">
+                    <h2 className="tabular text-[22px] leading-none font-extrabold text-slate-900 mt-1.5 whitespace-nowrap">
                       Rp{" "}
                       {(ownerPeriod === "today"
                         ? todaySales
@@ -3227,7 +3222,7 @@ export default function App() {
                       ).toLocaleString("id-ID")}
                     </h2>
 
-                    <div className="flex items-center gap-2 mt-3">
+                    <div className="flex items-center gap-2 mt-2.5">
                       {salesGrowth > 0 ? (
                         <>
                           <span className="text-green-500 font-bold text-sm">▲ {salesGrowth.toFixed(1)}%</span>
@@ -3254,12 +3249,12 @@ export default function App() {
                 }`}
               >
                 <div className="flex items-center gap-5">
-                  <div className="w-10 h-10 rounded-xl bg-green-600 flex items-center justify-center shadow-lg flex-shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-green-600 flex items-center justify-center flex-shrink-0">
                     <BarChart3 size={18} className="text-white" />
                   </div>
 
                   <div className="flex-1">
-                    <p className="text-sm font-bold uppercase tracking-wide text-slate-500">Total Transaksi</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Total Transaksi</p>
 
                     <h2 className="text-[22px] leading-none font-black text-indigo-600 mt-1">{totalTransactions}</h2>
 
@@ -3292,17 +3287,17 @@ export default function App() {
 
               {/* Total Keuntungan */}
               <div
-                className={`rounded-3xl border p-4 transition-all duration-300 ${
+                className={`rounded-2xl border p-5 ${
                   darkMode ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200"
                 }`}
               >
                 <div className="flex items-center gap-5">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center shadow-lg flex-shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center flex-shrink-0">
                     <TrendingUp size={18} className="text-white" />
                   </div>
 
                   <div className="flex-1">
-                    <p className="text-sm font-bold uppercase tracking-wide text-slate-500">Total Keuntungan</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Total Keuntungan</p>
 
                     <h2 className="text-[22px] leading-none font-black text-green-600 mt-1 whitespace-nowrap">
                       Rp {totalProfit.toLocaleString("id-ID")}
@@ -3334,35 +3329,37 @@ export default function App() {
               </div>
 
               <div
-                className={`rounded-3xl border p-4 transition-all duration-300 ${
+                className={`rounded-2xl border p-5 ${
                   darkMode ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200"
                 }`}
               >
-                <p className="text-sm font-bold uppercase tracking-wide text-slate-500">Jumlah Produk</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Jumlah Produk</p>
 
-                <h2 className="text-[36px] font-black text-indigo-600 mt-2">{products.length}</h2>
+                <h2 className="tabular text-[22px] font-extrabold text-slate-900 mt-1.5">{products.length}</h2>
               </div>
 
               <div
-                className={`rounded-3xl border p-4 transition-all duration-300 ${
+                className={`rounded-2xl border p-5 ${
                   darkMode ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200"
                 }`}
               >
-                <p className="text-sm font-bold uppercase tracking-wide text-slate-500">Rata-rata Transaksi</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Rata-rata Transaksi</p>
 
-                <h2 className="text-[36px] font-black text-indigo-600 mt-2">
-                  Rp {averageTransaction.toLocaleString("id-ID")}
+                <h2 className="tabular text-[22px] font-extrabold text-slate-900 mt-1.5">
+                  Rp {Math.round(averageTransaction).toLocaleString("id-ID")}
                 </h2>
               </div>
 
               <div
-                className={`rounded-3xl border p-4 transition-all duration-300 ${
+                className={`rounded-2xl border p-5 ${
                   darkMode ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200"
                 }`}
               >
-                <p className="text-sm font-bold uppercase tracking-wide text-slate-500">Outlet Aktif</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Stok Menipis</p>
 
-                <h2 className="text-[36px] font-black text-green-600 mt-2">1</h2>
+                <h2 className={`tabular text-[22px] font-extrabold mt-1.5 ${lowStockProducts.length > 0 ? "text-red-600" : "text-slate-900"}`}>
+                  {lowStockProducts.length} <span className="text-sm font-semibold text-slate-500">barang</span>
+                </h2>
               </div>
             </div>
 
@@ -3376,82 +3373,45 @@ export default function App() {
               />
             )}
 
-            <div className="mt-10 bg-white rounded-3xl border border-slate-200 p-8 shadow-sm">
-              <h2 className="text-xl font-bold text-indigo-600 mb-4">Grafik Penjualan 7 Hari Terakhir</h2>
+            <SalesChart data={salesChartData} />
 
-              <div className="h-[280px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={salesChartData}>
-                    <CartesianGrid strokeDasharray="2 6" stroke="#f1f5f9" />
+            <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div className="bg-white rounded-2xl border border-slate-200 p-5 md:p-6">
+                <h2 className="text-base font-bold text-slate-900 mb-3">Produk Terlaris</h2>
 
-                    <XAxis dataKey="day" />
-
-                    <YAxis tickFormatter={(value) => `Rp${(value / 1000000).toFixed(0)}jt`} />
-
-                    <Tooltip content={<CustomTooltip />} />
-
-                    <Legend />
-
-                    <Line
-                      type="natural"
-                      dataKey="sales"
-                      stroke="#4f46e5"
-                      strokeWidth={3}
-                      name="Penjualan"
-                      dot={{ r: 3 }}
-                      activeDot={{ r: 6 }}
-                    />
-
-                    <Line
-                      type="natural"
-                      dataKey="trx"
-                      stroke="#10b981"
-                      strokeWidth={3}
-                      name="Transaksi"
-                      dot={{ r: 3 }}
-                      activeDot={{ r: 6 }}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-
-            <div className="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
-                <h2 className="text-xl font-bold text-indigo-600 mb-4">🏆 Top Produk Terlaris</h2>
-
-                <div className="space-y-4">
-                  {topProducts.slice(0, 3).map((product, index) => (
-                    <div key={index} className="flex justify-between items-center border-b border-slate-100 pb-3">
-                      <div>
-                        <p className="font-semibold text-slate-800" title={product.name}>
-                          #{index + 1} {product.name.length > 25 ? product.name.substring(0, 25) + "..." : product.name}
+                <div className="divide-y divide-slate-100">
+                  {topProducts.filter((product) => product.sold > 0).slice(0, 5).map((product, index) => (
+                    <div key={index} className="flex justify-between items-center gap-3 py-2.5">
+                      <div className="min-w-0">
+                        <p className="flex items-center gap-3 text-sm font-semibold text-slate-800 truncate" title={product.name}>
+                          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-slate-100 text-xs font-bold text-slate-500">{index + 1}</span>
+                          <span className="truncate">{product.name}</span>
                         </p>
                       </div>
 
-                      <span className="font-bold text-indigo-600">{product.sold}x</span>
+                      <span className="shrink-0 text-sm font-bold text-slate-900">{product.sold} terjual</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
-                <h2 className="text-xl font-bold text-red-600 mb-4">⚠ Stok Menipis</h2>
+              <div className="bg-white rounded-2xl border border-slate-200 p-5 md:p-6">
+                <h2 className="text-base font-bold text-slate-900 mb-3">Stok Menipis</h2>
 
-                <div className="space-y-4">
+                <div className="divide-y divide-slate-100">
                   {lowStockProducts.length === 0 ? (
-                    <p className="text-slate-500">Semua stok aman 👍</p>
+                    <p className="text-sm text-slate-500">Semua stok aman.</p>
                   ) : (
-                    lowStockProducts.slice(0, 3).map((product) => (
+                    lowStockProducts.slice(0, 5).map((product) => (
                       <div
                         key={product.id}
-                        className="flex justify-between items-center border-b border-slate-100 pb-3"
+                        className="flex justify-between items-center gap-3 py-2.5"
                       >
-                        <span className="font-semibold text-slate-800" title={product.name}>
-                          {product.name.length > 25 ? product.name.substring(0, 25) + "..." : product.name}
+                        <span className="truncate text-sm font-semibold text-slate-800" title={product.name}>
+                          {product.name}
                         </span>
 
-                        <span className="font-bold text-red-500">{product.stock}</span>
+                        <span className={`shrink-0 rounded-md px-2 py-0.5 text-xs font-bold ${product.stock <= 0 ? "bg-red-50 text-red-600" : "bg-amber-50 text-amber-700"}`}>{product.stock <= 0 ? "Habis" : `${product.stock} tersisa`}</span>
                       </div>
                     ))
                   )}
@@ -3482,7 +3442,7 @@ export default function App() {
       {toast && (
         <div
           className={`fixed top-8 right-8 z-50
-        bg-slate-900/95 backdrop-blur-md
+        bg-slate-900/95
         text-white
         px-10 py-6
         rounded-3xl
@@ -3508,7 +3468,7 @@ export default function App() {
 
       {/* Checkout Modal */}
       {isCheckoutModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/25 flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-slate-900/40 flex items-center justify-center p-4 z-50">
           <div className="bg-white w-full max-w-md rounded-3xl px-8 pt-7 pb-6 short:px-6 short:pt-5 short:pb-4 animate-in zoom-in-95 duration-200">
             <header className="flex flex-col md:flex-row justify-between md:items-center gap-3 mb-5 short:mb-3">
               <h2 className="text-xl font-bold flex items-center">Konfirmasi Pembayaran</h2>
@@ -3798,7 +3758,7 @@ export default function App() {
       )}
 
       {isTransactionDetailOpen && selectedTransaction && (
-        <div className="fixed inset-0 z-[9999] bg-black/30 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[9999] bg-slate-900/40 flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl shadow-xl w-full max-w-[560px] overflow-hidden">
             {/* HEADER */}
             <div className="px-5 py-4 border-b border-slate-200 flex justify-between items-center">
@@ -3920,7 +3880,7 @@ export default function App() {
       )}
 
       {isReturnModalOpen && selectedTransaction && (
-        <div className="fixed inset-0 z-[10000] bg-black/30 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[10000] bg-slate-900/40 flex items-center justify-center p-4">
           <div
             className="
       bg-white
@@ -4270,7 +4230,7 @@ export default function App() {
       />
 
       {isEndShiftConfirmOpen && (
-        <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-900/10 backdrop-blur-[1px]">
+        <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-900/40">
           <div className="w-full max-w-sm rounded-[28px] border border-slate-100 bg-white p-7 shadow-2xl">
             <h2 className="text-xl font-black text-slate-900">Akhiri Shift?</h2>
 

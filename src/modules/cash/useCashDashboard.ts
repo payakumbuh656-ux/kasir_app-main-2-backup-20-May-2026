@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { collection, doc, onSnapshot, orderBy, query, where } from "firebase/firestore";
+import { collection, doc, getDoc, onSnapshot, orderBy, query, where } from "firebase/firestore";
 import { db } from "../../lib/firebase";
 import { cashBounds, cashDayKey } from "./calculations";
 import type { CashDay, CashEntry, CashRefund, CashTransaction, DashboardPeriod } from "./types";
@@ -10,6 +10,7 @@ type State = {
   day: CashDay | null;
   entries: CashEntry[];
   transactions: CashTransaction[];
+  refundSources?: CashTransaction[];
   refunds: CashRefund[];
   ready: Partial<Record<Slot, boolean>>;
   cached: Partial<Record<Slot, boolean>>;
@@ -90,9 +91,14 @@ export function useCashDashboard(userId: string, period: DashboardPeriod) {
         },
         fail("entries")
       ),
-      // Same query as V1's transaction listener; the SDK can share its existing watch.
+      // Only the selected period is read (hemat Firestore read).
       onSnapshot(
-        query(collection(db, "users", userId, "transactions"), orderBy("date", "desc")),
+        query(
+          collection(db, "users", userId, "transactions"),
+          where("date", ">=", start),
+          where("date", "<", end),
+          orderBy("date", "desc")
+        ),
         { includeMetadataChanges: true },
         (snapshot) => {
           update(
@@ -111,11 +117,26 @@ export function useCashDashboard(userId: string, period: DashboardPeriod) {
         query(collection(db, "users", userId, "returns"), where("date", ">=", start), where("date", "<", end)),
         { includeMetadataChanges: true },
         (snapshot) => {
-          update(
-            "refunds",
-            { refunds: snapshot.docs.map((refund) => ({ ...refund.data(), id: refund.id }) as CashRefund) },
-            snapshot.metadata.fromCache
-          );
+          const refunds = snapshot.docs.map((refund) => ({ ...refund.data(), id: refund.id }) as CashRefund);
+          update("refunds", { refunds }, snapshot.metadata.fromCache);
+          // Refunds without a payment method borrow it from their original sale, which may be older
+          // than this period: fetch just those sales so the payment breakdown stays the same as before.
+          const ids = [
+            ...new Set(
+              refunds
+                .filter((refund) => refund.transactionId && (refund.paymentMethod == null || String(refund.paymentMethod).trim() === ""))
+                .map((refund) => String(refund.transactionId))
+            ),
+          ];
+          Promise.all(ids.map((id) => getDoc(doc(db, "users", userId, "transactions", id))))
+            .then((docs) => {
+              if (!active) return;
+              const refundSources = docs
+                .filter((source) => source.exists())
+                .map((source) => ({ ...source.data(), id: source.id }) as CashTransaction);
+              setState((previous) => (previous.scope === scope ? { ...previous, refundSources } : previous));
+            })
+            .catch((error) => console.error("CASH DASHBOARD refund sources", error));
         },
         fail("refunds")
       ),
@@ -126,8 +147,15 @@ export function useCashDashboard(userId: string, period: DashboardPeriod) {
     };
   }, [userId, dayKey, period, scope]);
   const current = state.scope === scope ? state : empty(scope);
+  // Out-of-period sales are skipped by the period filters, so adding them only serves refund lookups.
+  const loadedIds = new Set(current.transactions.map((transaction) => transaction.id));
+  const transactions = [
+    ...current.transactions,
+    ...(current.refundSources ?? []).filter((source) => !loadedIds.has(source.id)),
+  ];
   return {
     ...current,
+    transactions,
     dayKey,
     loading: ["day", "entries", "transactions", "refunds"].some((slot) => !current.ready[slot as Slot]),
     error: Object.values(current.errors).find(Boolean) ?? "",

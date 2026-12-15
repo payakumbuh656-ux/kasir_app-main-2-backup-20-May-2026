@@ -93,6 +93,7 @@ import {
   query,
   orderBy,
   limit,
+  where,
 } from "firebase/firestore";
 
 import StockInspector from "./components/StockInspector";
@@ -240,6 +241,14 @@ export default function App() {
   const [stockMovements, setStockMovements] = useState<any[]>([]);
   const [selectedOutlet, setSelectedOutlet] = useState("Outlet Pusat");
   const [ownerPeriod, setOwnerPeriod] = useState("today");
+  // Read only the date window the screens need (hemat Firestore read), instead of all history.
+  const transactionsFrom = useMemo(() => {
+    const base = new Date(historyToday.getFullYear(), historyToday.getMonth(), historyToday.getDate() - 31).getTime();
+    const monthStart = new Date(historyToday.getFullYear(), historyToday.getMonth(), 1).getTime();
+    const yearStart = new Date(historyToday.getFullYear(), 0, 1).getTime();
+    const historyStart = new Date(historyRange.from.getFullYear(), historyRange.from.getMonth(), historyRange.from.getDate()).getTime();
+    return Math.min(base, monthStart, ownerPeriod === "year" ? yearStart : Infinity, Number.isFinite(historyStart) ? historyStart : base);
+  }, [historyToday, ownerPeriod, historyRange]);
 
   useEffect(() => {
     const currentUser = auth.currentUser;
@@ -687,38 +696,19 @@ export default function App() {
       })
       .catch(handleFirestoreError);
 
-    const unsubTransactions = onSnapshot(
-      query(collection(db, "users", user.uid, "transactions"), orderBy("date", "desc")),
-      (snapshot) => {
-        const items = snapshot.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        }));
-
-        setTransactions(items);
-      },
-      (error) => handleFirestoreError(error)
-    );
-
-    const unsubMovements = onSnapshot(
-      query(collection(db, "users", user.uid, "movements"), orderBy("createdAt", "desc")),
-      (snapshot) => {
-        setStockMovements(
-          snapshot.docs.map((doc) => ({
-            id: doc.id,
-            ...doc.data(),
-          }))
-        );
-      },
-      (error) => handleFirestoreError(error)
-    );
-
     return () => {
       unsubProducts();
-      unsubTransactions();
-      unsubMovements();
     };
   }, [user]);
+
+  useEffect(() => {
+    if (!user) return;
+    return onSnapshot(
+      query(collection(db, "users", user.uid, "transactions"), where("date", ">=", transactionsFrom), orderBy("date", "desc")),
+      (snapshot) => setTransactions(snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }))),
+      (error) => handleFirestoreError(error)
+    );
+  }, [user, transactionsFrom]);
 
   // Checkout & Receipt States
   const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState(false);
@@ -766,6 +756,23 @@ export default function App() {
 
     return stockMovements.filter((m) => m.productId === selectedProduct.id);
   }, [stockMovements, selectedProduct]);
+
+  // Movements are only shown per product, so listen to the selected product only.
+  useEffect(() => {
+    setStockMovements([]);
+    if (!user || !selectedProductId) return;
+    const millis = (value: any) => (typeof value?.toMillis === "function" ? value.toMillis() : new Date(value ?? 0).getTime() || 0);
+    return onSnapshot(
+      query(collection(db, "users", user.uid, "movements"), where("productId", "==", selectedProductId)),
+      (snapshot) =>
+        setStockMovements(
+          snapshot.docs
+            .map((doc) => ({ id: doc.id, ...doc.data() }) as any)
+            .sort((x, y) => millis(y.createdAt) - millis(x.createdAt))
+        ),
+      (error) => handleFirestoreError(error)
+    );
+  }, [user, selectedProductId]);
 
   const [isImagePanelOpen, setIsImagePanelOpen] = useState(false);
   const [productImagePreview, setProductImagePreview] = useState("");

@@ -1,9 +1,11 @@
 rules_version = '2';
 
+// Every client's data lives under users/{uid}; staff work through the owner's signed-in session.
+// Only the signed-in owner can read or write their own data. Nothing outside users/{uid} is used.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if true;
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
     }
   }
 }

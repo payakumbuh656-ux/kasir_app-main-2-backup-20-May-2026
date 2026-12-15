@@ -3556,8 +3556,8 @@ export default function App() {
       {/* Checkout Modal */}
       {isCheckoutModalOpen && (
         <div className="fixed inset-0 bg-slate-900/25 flex items-center justify-center p-4 z-50">
-          <div className="bg-white w-full max-w-md rounded-3xl px-8 pt-7 pb-6 animate-in zoom-in-95 duration-200">
-            <header className="flex flex-col md:flex-row justify-between md:items-center gap-3 mb-5">
+          <div className="bg-white w-full max-w-md rounded-3xl px-8 pt-7 pb-6 short:px-6 short:pt-5 short:pb-4 animate-in zoom-in-95 duration-200">
+            <header className="flex flex-col md:flex-row justify-between md:items-center gap-3 mb-5 short:mb-3">
               <h2 className="text-xl font-bold flex items-center">Konfirmasi Pembayaran</h2>
               <button
                 onClick={() => {
@@ -3573,7 +3573,7 @@ export default function App() {
               </button>
             </header>
 
-            <div className="space-y-4">
+            <div className="space-y-4 short:space-y-2.5">
               <div className="px-4 pt-2.5 pb-3 bg-slate-50 rounded-2xl space-y-1">
                 <div className="flex justify-between items-center text-sm text-slate-500 mb-1">
                   <span>Subtotal</span>
@@ -3664,12 +3664,12 @@ export default function App() {
 
                             setIsEditingTotal(false);
                           }}
-                          className="w-full bg-transparent border-none shadow-none py-0 pl-10 text-[46px] leading-[0.95] font-black tabular-nums outline-none focus:ring-0"
+                          className="w-full bg-transparent border-none shadow-none py-0 pl-10 text-[46px] short:text-[34px] leading-[0.95] font-black tabular-nums outline-none focus:ring-0"
                         />
                       </div>
                     ) : (
                       <span
-                        className={`block text-[40px] leading-[0.95] font-black ${
+                        className={`block text-[40px] short:text-[34px] leading-[0.95] font-black ${
                           manualTotal !== null ? "text-amber-600" : "text-indigo-600"
                         }`}
                       >
@@ -3680,13 +3680,13 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="mb-4">
+              <div className="mb-4 short:mb-2">
                 <label className="block text-xs font-bold text-slate-400 uppercase mb-2">Metode Pembayaran</label>
 
                 <div className="grid grid-cols-2 gap-3">
                   <button
                     onClick={() => setPaymentMethod("Tunai")}
-                    className={`py-3 rounded-xl font-bold transition-all ${
+                    className={`py-3 short:py-2.5 rounded-xl font-bold transition-all ${
                       paymentMethod === "Tunai" ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-700"
                     }`}
                   >
@@ -3695,7 +3695,7 @@ export default function App() {
 
                   <button
                     onClick={() => setPaymentMethod("QRIS")}
-                    className={`py-3 rounded-xl font-bold transition-all ${
+                    className={`py-3 short:py-2.5 rounded-xl font-bold transition-all ${
                       paymentMethod === "QRIS" ? "bg-green-600 text-white" : "bg-slate-100 text-slate-700"
                     }`}
                   >
@@ -3712,7 +3712,7 @@ export default function App() {
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-slate-400">Rp</span>
                   <input
                     type="text"
-                    className="w-full pl-12 pr-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-xl font-bold outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full pl-12 pr-4 py-4 short:py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xl font-bold outline-none focus:ring-2 focus:ring-indigo-500"
                     placeholder="0"
                     value={paidAmount ? paidAmount.toLocaleString("id-ID") : ""}
                     onChange={(e) => {
@@ -3723,38 +3723,38 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 mt-3">
+              <div className="grid grid-cols-3 gap-2 mt-3 short:mt-2">
                 <button
                   onClick={() => setPaidAmount((prev) => prev + 50000)}
-                  className="py-3 bg-slate-100 hover:bg-indigo-100 hover:text-indigo-600 rounded-xl font-bold text-sm transition-all"
+                  className="py-3 short:py-2.5 bg-slate-100 hover:bg-indigo-100 hover:text-indigo-600 rounded-xl font-bold text-sm transition-all"
                 >
                   50K
                 </button>
 
                 <button
                   onClick={() => setPaidAmount((prev) => prev + 100000)}
-                  className="py-3 bg-slate-100 hover:bg-indigo-100 hover:text-indigo-600 rounded-xl font-bold text-sm transition-all"
+                  className="py-3 short:py-2.5 bg-slate-100 hover:bg-indigo-100 hover:text-indigo-600 rounded-xl font-bold text-sm transition-all"
                 >
                   100K
                 </button>
 
                 <button
                   onClick={() => setPaidAmount((prev) => prev + 200000)}
-                  className="py-3 bg-slate-100 hover:bg-indigo-100 hover:text-indigo-600 rounded-xl font-bold text-sm transition-all"
+                  className="py-3 short:py-2.5 bg-slate-100 hover:bg-indigo-100 hover:text-indigo-600 rounded-xl font-bold text-sm transition-all"
                 >
                   200K
                 </button>
 
                 <button
                   onClick={() => setPaidAmount((prev) => prev + 500000)}
-                  className="py-3 bg-slate-100 hover:bg-indigo-100 hover:text-indigo-600 rounded-xl font-bold text-sm transition-all"
+                  className="py-3 short:py-2.5 bg-slate-100 hover:bg-indigo-100 hover:text-indigo-600 rounded-xl font-bold text-sm transition-all"
                 >
                   500K
                 </button>
 
                 <button
                   onClick={() => setPaidAmount((prev) => prev + 1000000)}
-                  className="py-3 bg-slate-100 hover:bg-indigo-100 hover:text-indigo-600 rounded-xl font-bold text-sm transition-all"
+                  className="py-3 short:py-2.5 bg-slate-100 hover:bg-indigo-100 hover:text-indigo-600 rounded-xl font-bold text-sm transition-all"
                 >
                   1JT
                 </button>
@@ -3765,7 +3765,7 @@ export default function App() {
 
                     setPaidAmount(totalBelanja);
                   }}
-                  className="py-3 bg-green-600 text-white hover:bg-green-700 rounded-xl font-bold text-sm transition-all"
+                  className="py-3 short:py-2.5 bg-green-600 text-white hover:bg-green-700 rounded-xl font-bold text-sm transition-all"
                 >
                   UANG PAS
                 </button>
@@ -3776,21 +3776,21 @@ export default function App() {
 
                     setPaidAmount(Math.ceil(totalBelanja / 50000) * 50000);
                   }}
-                  className="col-span-2 py-3 bg-indigo-600 text-white hover:bg-indigo-700 rounded-xl font-bold text-sm transition-all"
+                  className="col-span-2 py-3 short:py-2.5 bg-indigo-600 text-white hover:bg-indigo-700 rounded-xl font-bold text-sm transition-all"
                 >
                   BULATKAN
                 </button>
 
                 <button
                   onClick={() => setPaidAmount(0)}
-                  className="py-3 bg-red-50 text-red-600 hover:bg-red-100 rounded-xl font-bold text-sm transition-all"
+                  className="py-3 short:py-2.5 bg-red-50 text-red-600 hover:bg-red-100 rounded-xl font-bold text-sm transition-all"
                 >
                   RESET
                 </button>
               </div>
 
               {paidAmount > 0 && (
-                <div className="flex justify-between items-center p-4 rounded-2xl bg-green-50 border border-green-100">
+                <div className="flex justify-between items-center p-4 short:py-2.5 rounded-2xl bg-green-50 border border-green-100">
                   <span className="font-bold text-green-700">Kembalian:</span>
                   <span className="text-xl font-black text-green-700">
                     Rp {Math.max(0, paidAmount - totalTagihan).toLocaleString("id-ID")}
@@ -3801,7 +3801,7 @@ export default function App() {
               <button
                 onClick={handleCheckout}
                 disabled={isProcessing || paidAmount < totalTagihan}
-                className="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-bold flex items-center justify-center space-x-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-indigo-100"
+                className="w-full py-4 short:py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-bold flex items-center justify-center space-x-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-indigo-100"
               >
                 <span>{isProcessing ? "MEMPROSES..." : "PROSES TRANSAKSI"}</span>
               </button>

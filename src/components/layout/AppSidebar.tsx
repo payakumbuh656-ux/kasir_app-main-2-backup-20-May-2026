@@ -1,5 +1,14 @@
-import type { ComponentType } from "react";
-import { History, LayoutDashboard, LogOut, Package, PieChart, Settings, ShoppingCart } from "lucide-react";
+import { useEffect, useState, type ComponentType } from "react";
+import {
+  ChevronsLeft,
+  ChevronsRight,
+  History,
+  LayoutDashboard,
+  LogOut,
+  Package,
+  PieChart,
+  Settings,
+} from "lucide-react";
 
 export type AppView = "pos" | "stock" | "history" | "dashboard" | "settings";
 
@@ -14,13 +23,22 @@ interface AppSidebarProps {
   darkMode?: boolean;
 }
 
-const ITEMS: { view: AppView; label: string; icon: ComponentType<{ size?: number; strokeWidth?: number }> }[] = [
+const ITEMS: { view: AppView; label: string; icon: ComponentType<{ size?: number }> }[] = [
   { view: "pos", label: "Kasir", icon: LayoutDashboard },
-  { view: "stock", label: "Stok", icon: Package },
+  { view: "stock", label: "Stok Barang", icon: Package },
   { view: "history", label: "Riwayat", icon: History },
   { view: "dashboard", label: "Laporan", icon: PieChart },
-  { view: "settings", label: "Setelan", icon: Settings },
+  { view: "settings", label: "Pengaturan", icon: Settings },
 ];
+
+const STORAGE_KEY = "indotech_sidebar_expanded";
+const LOGO = "icon-192x192.png";
+
+function initialExpanded() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved !== null) return saved === "1";
+  return window.innerWidth >= 1280; // PC open by default, tablet collapsed
+}
 
 export default function AppSidebar({
   view,
@@ -32,69 +50,96 @@ export default function AppSidebar({
   allowed,
   darkMode,
 }: AppSidebarProps) {
+  const [expanded, setExpanded] = useState(initialExpanded);
   const items = ITEMS.filter((item) => allowed[item.view]);
-  const panel = darkMode ? "bg-slate-900 border-slate-800" : "bg-white border-white/80";
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, expanded ? "1" : "0");
+  }, [expanded]);
+
+  const panel = darkMode ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200";
+  const line = darkMode ? "border-slate-800" : "border-slate-100";
+  const idle = darkMode
+    ? "text-slate-400 hover:bg-slate-800 hover:text-white"
+    : "text-slate-500 hover:bg-slate-100 hover:text-slate-900";
+  const row = expanded ? "px-3 py-2.5" : "justify-center py-3";
 
   return (
     <>
-      {/* Tablet & PC: floating rail */}
-      <aside className="hidden md:flex flex-shrink-0 p-3 pr-0 h-dvh sticky top-0">
-        <div className={`w-[84px] h-full rounded-[22px] border shadow-soft flex flex-col items-center py-4 ${panel}`}>
-          <div className="w-11 h-11 rounded-2xl flex items-center justify-center text-white bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-500/30">
-            <ShoppingCart size={22} />
-          </div>
+      {/* Tablet & PC */}
+      <aside
+        className={`hidden md:flex flex-shrink-0 h-dvh sticky top-0 border-r flex-col transition-[width] duration-200 ${panel} ${
+          expanded ? "w-56" : "w-[76px]"
+        }`}
+      >
+        <div className={`flex items-center gap-3 h-16 border-b ${line} ${expanded ? "px-4" : "justify-center"}`}>
+          <img src={LOGO} alt="IndoTech POS" className="w-9 h-9 rounded-xl object-contain shrink-0" />
+          {expanded && (
+            <div className="min-w-0">
+              <div className="font-extrabold text-[15px] leading-tight text-slate-900 truncate">IndoTech POS</div>
+              <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
+                <span className={`w-1.5 h-1.5 rounded-full ${online ? "bg-green-500" : "bg-slate-300"}`} />
+                {online ? "Online" : "Offline"}
+              </div>
+            </div>
+          )}
+        </div>
 
-          <div className="mt-3 flex flex-col items-center gap-1 px-1 text-center">
-            <span
-              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase ${
-                online ? "bg-emerald-50 text-emerald-600" : "bg-slate-100 text-slate-400"
+        <nav className="flex-1 overflow-y-auto p-3 space-y-1">
+          {items.map(({ view: target, label, icon: Icon }) => {
+            const active = view === target;
+            return (
+              <button
+                key={target}
+                type="button"
+                onClick={() => onNavigate(target)}
+                title={expanded ? undefined : label}
+                className={`w-full flex items-center gap-3 rounded-xl text-sm font-semibold transition-colors ${row} ${
+                  active ? "bg-indigo-600 text-white" : idle
+                }`}
+              >
+                <Icon size={20} />
+                {expanded && <span className="truncate">{label}</span>}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className={`border-t p-3 space-y-1 ${line}`}>
+          <div className={`flex items-center gap-3 py-2 ${expanded ? "px-3" : "justify-center"}`} title={actorName}>
+            <div
+              className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold ${
+                isOwner ? "bg-indigo-100 text-indigo-700" : "bg-slate-100 text-slate-600"
               }`}
             >
-              <span className={`w-1.5 h-1.5 rounded-full ${online ? "bg-emerald-500 animate-pulse" : "bg-slate-300"}`} />
-              {online ? "Online" : "Offline"}
-            </span>
-            <span
-              title={actorName}
-              className={`max-w-[72px] truncate text-[10px] font-bold ${isOwner ? "text-violet-600" : "text-slate-500"}`}
-            >
-              {actorName}
-            </span>
+              {actorName.slice(0, 1).toUpperCase()}
+            </div>
+            {expanded && (
+              <div className="min-w-0">
+                <div className="truncate text-sm font-bold text-slate-800">{actorName}</div>
+                <div className="text-[11px] text-slate-500">{isOwner ? "Pemilik" : "Operator"}</div>
+              </div>
+            )}
           </div>
-
-          <div className="my-3 h-px w-10 bg-slate-200/80" />
-
-          <nav className="flex flex-col items-center gap-1.5 flex-1 w-full px-2">
-            {items.map(({ view: target, label, icon: Icon }) => {
-              const active = view === target;
-              return (
-                <button
-                  key={target}
-                  type="button"
-                  onClick={() => onNavigate(target)}
-                  title={label}
-                  className={`group w-full rounded-2xl py-2.5 flex flex-col items-center gap-1 transition-all ${
-                    active
-                      ? "bg-gradient-to-b from-indigo-500 to-indigo-600 text-white shadow-md shadow-indigo-500/30"
-                      : darkMode
-                        ? "text-slate-400 hover:bg-slate-800 hover:text-white"
-                        : "text-slate-400 hover:bg-indigo-50 hover:text-indigo-600"
-                  }`}
-                >
-                  <Icon size={21} strokeWidth={active ? 2.3 : 2} />
-                  <span className="text-[10px] font-semibold leading-none">{label}</span>
-                </button>
-              );
-            })}
-          </nav>
 
           <button
             type="button"
             onClick={onLogout}
-            title="Keluar"
-            className="w-[60px] rounded-2xl py-2.5 flex flex-col items-center gap-1 text-rose-400 hover:bg-rose-50 hover:text-rose-600 transition-all"
+            title={expanded ? undefined : "Keluar"}
+            className={`w-full flex items-center gap-3 rounded-xl text-sm font-semibold text-red-500 hover:bg-red-50 transition-colors ${row}`}
           >
             <LogOut size={20} />
-            <span className="text-[10px] font-semibold leading-none">Keluar</span>
+            {expanded && <span>Keluar</span>}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setExpanded((value) => !value)}
+            title={expanded ? "Ciutkan menu" : "Buka menu"}
+            className={`w-full flex items-center gap-3 rounded-xl text-sm font-semibold transition-colors ${row} ${idle}`}
+          >
+            {expanded ? <ChevronsLeft size={20} /> : <ChevronsRight size={20} />}
+            {expanded && <span>Ciutkan</span>}
           </button>
         </div>
       </aside>
@@ -110,12 +155,10 @@ export default function AppSidebar({
               key={target}
               type="button"
               onClick={() => onNavigate(target)}
-              className={`flex flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 ${
-                active ? "text-indigo-600 bg-indigo-50" : "text-slate-400"
-              }`}
+              className={`flex flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 ${active ? "text-indigo-600" : "text-slate-400"}`}
             >
               <Icon size={20} />
-              <span className="text-[10px] font-semibold">{label}</span>
+              <span className="text-[10px] font-semibold">{label.split(" ")[0]}</span>
             </button>
           );
         })}

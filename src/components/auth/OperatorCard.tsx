@@ -55,11 +55,11 @@ function OperatorCard({
     <div className="w-full max-w-[430px] rounded-[32px] border border-slate-200 bg-white shadow-xl">
       <div className="px-8 py-6 short:py-5">
         <div className="flex flex-col items-center">
-          {logoUrl ? (
-            <img src={logoUrl} alt="IndoTech POS" className="h-12 w-12 object-contain" />
-          ) : (
-            <div className="h-12 w-12 rounded-2xl bg-violet-600"></div>
-          )}
+          <img
+            src={logoUrl || "icon-192x192.png"}
+            alt="IndoTech POS"
+            className="h-14 w-14 short:h-12 short:w-12 rounded-2xl object-contain drop-shadow-md"
+          />
 
           <h1 className="mt-4 short:mt-2 text-center text-[28px] short:text-2xl font-black tracking-tight text-slate-900">INDOTECH POS</h1>
 

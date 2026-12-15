@@ -2144,50 +2144,36 @@ export default function App() {
                 </div>
               )}
 
-              <div className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-3 md:gap-4">
+              <div className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-3 md:gap-4">
                 {posProducts.map((product) => (
                     <div
                       key={product.id}
                       onClick={() => addToCart(product)}
-                      className={`group relative flex flex-col rounded-2xl border-[1.5px] border-slate-100 bg-white p-2.5 transition-all duration-200 cursor-pointer select-none hover:-translate-y-1 hover:border-indigo-200 hover:shadow-lift active:scale-[0.98] ${
-                        product.stock <= 0 ? "opacity-55" : ""
+                      className={`group rounded-2xl border border-slate-200 bg-white p-4 cursor-pointer select-none transition hover:border-indigo-400 hover:shadow-md active:scale-[0.98] ${
+                        product.stock <= 0 ? "opacity-60" : ""
                       }`}
                     >
-                      <div className="relative mb-2.5 aspect-[16/10] overflow-hidden rounded-xl bg-gradient-to-br from-indigo-100 via-violet-100 to-indigo-200 grid place-items-center">
-                        {product.imageUrl ? (
-                          <img src={product.imageUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
-                        ) : (
-                          <span className="text-2xl font-extrabold tracking-tight text-indigo-500/70">
-                            {product.name.trim().slice(0, 2).toUpperCase()}
-                          </span>
-                        )}
+                      <div className="flex justify-between items-start gap-2 mb-2">
+                        <span className="truncate rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">
+                          {product.barcode}
+                        </span>
                         <span
-                          className={`ui-badge absolute top-2 right-2 shadow-sm ${
-                            product.stock <= 0
-                              ? "bg-rose-600 text-white"
-                              : product.stock < 10
-                                ? "bg-amber-100 text-amber-800"
-                                : "bg-white/90 text-emerald-700"
+                          className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold ${
+                            product.stock < 10 ? "bg-red-50 text-red-600" : "bg-green-50 text-green-700"
                           }`}
                         >
-                          {product.stock <= 0 ? "Habis" : `${product.stock} ${(product.unit ?? "PCS").toUpperCase()}`}
+                          {product.stock} {(product.unit ?? "PCS").toUpperCase()}
                         </span>
                       </div>
                       <h3
-                        className="px-1 font-bold text-[13px] text-slate-800 group-hover:text-indigo-700 transition-colors line-clamp-2 leading-[18px] min-h-9"
+                        className="font-bold text-slate-900 group-hover:text-indigo-600 transition-colors uppercase line-clamp-2 leading-5 min-h-10"
                         title={product.name}
                       >
                         {truncateText(product.name, 48)}
                       </h3>
-                      <div className="mt-2 px-1 flex items-center justify-between gap-2">
-                        <p className="tabular text-[15px] font-extrabold tracking-tight text-slate-900">
-                          <span className="text-xs font-bold text-slate-400 mr-0.5">Rp</span>
-                          {product.price.toLocaleString("id-ID")}
-                        </p>
-                        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-indigo-50 text-indigo-600 transition-colors group-hover:bg-indigo-600 group-hover:text-white">
-                          <Plus size={16} strokeWidth={2.5} />
-                        </span>
-                      </div>
+                      <p className="tabular text-lg font-extrabold text-slate-900 mt-2">
+                        Rp {product.price.toLocaleString("id-ID")}
+                      </p>
                     </div>
                   ))}
               </div>
@@ -2205,7 +2191,7 @@ export default function App() {
                 <h2 className="text-lg font-extrabold tracking-tight flex items-center">
                   <ShoppingCart size={19} className="mr-2 text-indigo-600" />
                   Keranjang
-                  <span className="ml-2 grid min-w-6 h-6 place-items-center rounded-full bg-indigo-600 px-1.5 text-[11px] font-bold text-white">
+                  <span className="ml-2 grid min-w-6 h-6 place-items-center rounded-full bg-indigo-100 px-1.5 text-[11px] font-bold text-indigo-700">
                     {cart.length}
                   </span>
                 </h2>
@@ -2213,9 +2199,7 @@ export default function App() {
               <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3">
                 {cart.length === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-center py-10">
-                    <div className="grid h-16 w-16 place-items-center rounded-2xl bg-indigo-50 text-indigo-400 mb-3">
-                      <ShoppingCart size={30} />
-                    </div>
+                    <ShoppingCart size={36} className="mb-3 text-slate-300" />
                     <p className="text-sm font-semibold text-slate-600">Keranjang masih kosong</p>
                     <p className="text-xs text-slate-400 mt-1">Pilih barang atau scan barcode.</p>
                   </div>
@@ -2363,11 +2347,10 @@ export default function App() {
                   <span>Jumlah barang</span>
                   <span className="tabular font-semibold text-slate-700">{cart.reduce((sum, item) => sum + item.quantity, 0)} item</span>
                 </div>
-                <div className="flex items-center justify-between rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 px-4 py-3">
+                <div className="flex items-center justify-between rounded-xl bg-slate-50 border border-slate-200 px-4 py-3">
                   <span className="font-bold text-slate-700">Total</span>
-                  <span className="tabular text-2xl font-extrabold tracking-tight text-indigo-700">
-                    <span className="text-sm font-bold text-indigo-400 mr-1">Rp</span>
-                    {getCartSubtotal().toLocaleString("id-ID")}
+                  <span className="tabular text-2xl font-extrabold tracking-tight text-slate-900">
+                    Rp {getCartSubtotal().toLocaleString("id-ID")}
                   </span>
                 </div>
                 <button

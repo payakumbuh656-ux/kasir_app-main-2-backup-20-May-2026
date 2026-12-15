@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BarChart3, Boxes, Cloud, Printer, ShieldCheck, ShoppingCart, Zap } from "lucide-react";
+import { BarChart3, Boxes, Cloud, Printer, ShieldCheck, Zap } from "lucide-react";
 
 interface LoginScreenProps {
   onGoogleLogin: () => Promise<void> | void;
@@ -39,23 +39,10 @@ export default function LoginScreen({ onGoogleLogin }: LoginScreenProps) {
   return (
     <div className="min-h-dvh w-full flex bg-slate-50 font-sans">
       {/* Brand panel */}
-      <aside className="relative hidden lg:flex lg:w-[55%] overflow-hidden bg-gradient-to-br from-indigo-700 via-indigo-600 to-violet-700 text-white">
-        <div className="absolute -top-32 -left-32 w-[28rem] h-[28rem] rounded-full bg-white/10 blur-3xl" />
-        <div className="absolute bottom-[-10rem] right-[-6rem] w-[30rem] h-[30rem] rounded-full bg-violet-400/30 blur-3xl" />
-        <div
-          className="absolute inset-0 opacity-[0.07]"
-          style={{
-            backgroundImage:
-              "linear-gradient(white 1px, transparent 1px), linear-gradient(90deg, white 1px, transparent 1px)",
-            backgroundSize: "44px 44px",
-          }}
-        />
-
+      <aside className="relative hidden lg:flex lg:w-[55%] overflow-hidden bg-indigo-700 text-white">
         <div className="relative z-10 flex flex-col justify-between gap-10 w-full p-12 xl:p-16">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center ring-1 ring-white/25">
-              <ShoppingCart size={22} />
-            </div>
+            <img src={"icon-192x192.png"} alt="IndoTech POS" className="w-12 h-12 rounded-2xl object-contain bg-white/95 p-1 shadow-lg" />
             <div>
               <div className="font-black tracking-tight text-lg leading-none">IndoTech POS</div>
               <div className="text-xs text-indigo-200 mt-1">by IndoTech Programming</div>
@@ -63,9 +50,7 @@ export default function LoginScreen({ onGoogleLogin }: LoginScreenProps) {
           </div>
 
           <div className="max-w-xl">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 ring-1 ring-white/20 px-3 py-1 text-xs font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> Sistem kasir untuk retail, apotek & minimarket
-            </span>
+            <span className="text-sm font-semibold text-indigo-200">Sistem kasir untuk retail, apotek & minimarket</span>
             <h1 className="mt-6 text-4xl xl:text-5xl font-black leading-[1.1] tracking-tight">
               Kelola toko lebih cepat, rapi, dan terkendali.
             </h1>
@@ -75,7 +60,7 @@ export default function LoginScreen({ onGoogleLogin }: LoginScreenProps) {
 
             <div className="mt-10 grid grid-cols-2 gap-4">
               {FEATURES.map(({ icon: Icon, title, text }) => (
-                <div key={title} className="rounded-2xl bg-white/[0.08] ring-1 ring-white/15 p-4 backdrop-blur-sm">
+                <div key={title} className="rounded-xl bg-white/10 p-4">
                   <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center mb-3">
                     <Icon size={18} />
                   </div>
@@ -92,20 +77,17 @@ export default function LoginScreen({ onGoogleLogin }: LoginScreenProps) {
 
       {/* Sign-in panel */}
       <main className="flex-1 flex items-center justify-center p-6 sm:p-10 relative">
-        <div className="absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-indigo-100/70 to-transparent lg:hidden" />
 
         <div className="relative w-full max-w-md">
           <div className="lg:hidden flex flex-col items-center text-center mb-8">
-            <div className="w-16 h-16 rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-xl shadow-indigo-200">
-              <ShoppingCart size={30} />
-            </div>
+            <img src={"icon-192x192.png"} alt="IndoTech POS" className="w-16 h-16 object-contain drop-shadow-xl" />
             <div className="mt-4 font-black text-2xl text-slate-900 tracking-tight">IndoTech POS</div>
             <div className="text-sm text-slate-500">Sistem Kasir Pintar & Terintegrasi</div>
           </div>
 
-          <div className="bg-white rounded-3xl border border-slate-200/80 shadow-[0_20px_60px_-20px_rgba(79,70,229,0.25)] p-8 sm:p-10">
+          <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-8 sm:p-10">
             <div>
-              <h2 className="text-2xl font-black text-slate-900 tracking-tight">Selamat datang 👋</h2>
+              <h2 className="text-2xl font-black text-slate-900 tracking-tight">Masuk ke akun toko</h2>
               <p className="mt-2 text-sm text-slate-500 leading-relaxed">
                 Masuk dengan akun Google pemilik toko untuk membuka sistem kasir Anda.
               </p>

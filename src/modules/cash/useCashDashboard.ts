@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { collection, doc, getDoc, onSnapshot, orderBy, query, where } from "firebase/firestore";
 import { db } from "../../lib/firebase";
 import { cashBounds, cashDayKey } from "./calculations";
@@ -26,7 +26,13 @@ const empty = (scope: string): State => ({
   cached: {},
   errors: {},
 });
-export function useCashDashboard(userId: string, period: DashboardPeriod) {
+/**
+ * `sharedTransactions`: sales the app already listens to (covering at least this period).
+ * When given, the dashboard filters them in memory instead of opening a second
+ * Firestore query, so opening Laporan costs no extra transaction reads.
+ */
+export function useCashDashboard(userId: string, period: DashboardPeriod, sharedTransactions?: CashTransaction[]) {
+  const useShared = Array.isArray(sharedTransactions);
   const [dayKey, setDayKey] = useState(() => cashDayKey());
   const scope = `${userId}:${dayKey}:${period}`;
   const [state, setState] = useState<State>(() => empty(scope));
@@ -91,28 +97,6 @@ export function useCashDashboard(userId: string, period: DashboardPeriod) {
         },
         fail("entries")
       ),
-      // Only the selected period is read (hemat Firestore read).
-      onSnapshot(
-        query(
-          collection(db, "users", userId, "transactions"),
-          where("date", ">=", start),
-          where("date", "<", end),
-          orderBy("date", "desc")
-        ),
-        { includeMetadataChanges: true },
-        (snapshot) => {
-          update(
-            "transactions",
-            {
-              transactions: snapshot.docs.map(
-                (transaction) => ({ ...transaction.data(), id: transaction.id }) as CashTransaction
-              ),
-            },
-            snapshot.metadata.fromCache
-          );
-        },
-        fail("transactions")
-      ),
       onSnapshot(
         query(collection(db, "users", userId, "returns"), where("date", ">=", start), where("date", "<", end)),
         { includeMetadataChanges: true },
@@ -141,16 +125,49 @@ export function useCashDashboard(userId: string, period: DashboardPeriod) {
         fail("refunds")
       ),
     ];
+    if (useShared) {
+      update("transactions", {}, false);
+    } else {
+      unsubscribe.push(
+        // Only the selected period is read (hemat Firestore read).
+        onSnapshot(
+          query(
+            collection(db, "users", userId, "transactions"),
+            where("date", ">=", start),
+            where("date", "<", end),
+            orderBy("date", "desc")
+          ),
+          { includeMetadataChanges: true },
+          (snapshot) => {
+            update(
+              "transactions",
+              {
+                transactions: snapshot.docs.map(
+                  (transaction) => ({ ...transaction.data(), id: transaction.id }) as CashTransaction
+                ),
+              },
+              snapshot.metadata.fromCache
+            );
+          },
+          fail("transactions")
+        )
+      );
+    }
     return () => {
       active = false;
       unsubscribe.forEach((stop) => stop());
     };
-  }, [userId, dayKey, period, scope]);
+  }, [userId, dayKey, period, scope, useShared]);
   const current = state.scope === scope ? state : empty(scope);
+  const periodTransactions = useMemo(() => {
+    if (!useShared) return current.transactions;
+    const { start, end } = cashBounds(dayKey, period);
+    return (sharedTransactions ?? []).filter((transaction) => Number(transaction.date) >= start && Number(transaction.date) < end);
+  }, [useShared, sharedTransactions, current.transactions, dayKey, period]);
   // Out-of-period sales are skipped by the period filters, so adding them only serves refund lookups.
-  const loadedIds = new Set(current.transactions.map((transaction) => transaction.id));
+  const loadedIds = new Set(periodTransactions.map((transaction) => transaction.id));
   const transactions = [
-    ...current.transactions,
+    ...periodTransactions,
     ...(current.refundSources ?? []).filter((source) => !loadedIds.has(source.id)),
   ];
   return {

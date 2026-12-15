@@ -1,3 +1,4 @@
+import type { CashTransaction } from "../../modules/cash/types";
 import { useEffect, useMemo, useState } from "react";
 import { auth } from "../../lib/firebase";
 import { cashBounds, cashDayKey, cashSummary, paymentSummary } from "../../modules/cash/calculations";
@@ -20,13 +21,15 @@ export default function CashDashboard({
   period,
   darkMode,
   onNotify,
+  transactions,
 }: {
+  transactions?: CashTransaction[];
   userId: string;
   period: DashboardPeriod;
   darkMode: boolean;
   onNotify: (message: string) => void;
 }) {
-  const data = useCashDashboard(userId, period);
+  const data = useCashDashboard(userId, period, transactions);
   const [form, setForm] = useState<Form | null>(null);
   useEffect(() => setForm(null), [userId, data.dayKey]);
   const cash = useMemo(

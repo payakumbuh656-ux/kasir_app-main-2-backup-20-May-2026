@@ -622,7 +622,8 @@ export default function App() {
           );
         }
 
-        const latestSnap = await getDoc(userRef);
+        // Read again only when the profile was just created.
+        const latestSnap = userSnap.exists() ? userSnap : await getDoc(userRef);
 
         if (latestSnap.exists()) {
           const data = latestSnap.data();
@@ -3403,6 +3404,7 @@ export default function App() {
                 userId={user.uid}
                 period={ownerPeriod === "month" ? "month" : ownerPeriod === "year" ? "year" : "today"}
                 darkMode={darkMode}
+                transactions={transactions as any}
                 onNotify={showToast}
               />
             )}

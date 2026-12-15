@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 /**
  * Renders a long list in pages: the first `step` items, then more as the
@@ -32,11 +32,15 @@ export function useIncrementalList<T>(items: T[], step = 60, resetKey: unknown =
 
   useEffect(() => () => observer.current?.disconnect(), []);
 
+  const showMore = useCallback(() => setLimit((value) => value + step), [step]);
+
+  const visible = useMemo(() => (hasMore ? items.slice(0, limit) : items), [items, limit, hasMore]);
+
   return {
-    visible: hasMore ? items.slice(0, limit) : items,
+    visible,
     hasMore,
     remaining: Math.max(0, items.length - limit),
-    showMore: () => setLimit((value) => value + step),
+    showMore,
     sentinelRef,
   };
 }

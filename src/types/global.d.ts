@@ -11,6 +11,7 @@ declare global {
 
       printer: {
         getPrinters: () => Promise<PrinterInfo[]>;
+        printReceipt?: (job: { deviceName?: string; html: string }) => Promise<{ ok: boolean; error?: string }>;
       };
 
       updater: {

@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld("electron", {
 
   printer: {
     getPrinters: () => ipcRenderer.invoke("printer:getPrinters"),
+    printReceipt: (job) => ipcRenderer.invoke("printer:printReceipt", job),
   },
   updater: {
     check: () => ipcRenderer.invoke("updater:check"),

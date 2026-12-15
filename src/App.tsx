@@ -18,6 +18,7 @@ import HistoryDeleteDialog from "./components/history/HistoryDeleteDialog";
 import { filterHistoryTransactions, getHistoryRange, getHistorySales, type HistoryPreset, type HistoryRange } from "./components/history/historyRange";
 import { formatReceipt } from "./modules/receipt/receiptFormatter";
 import { PrinterService } from "./modules/receipt/printer/PrinterService";
+import LoginScreen from "./components/auth/LoginScreen";
 import StoreSettings from "./components/settings/StoreSettings";
 import SettingsMenu from "./components/settings/SettingsMenu";
 import PrinterSettings from "./components/settings/PrinterSettings";
@@ -1627,28 +1628,7 @@ export default function App() {
   }
 
   if (!isLoggedIn) {
-    return (
-      <div className="h-screen w-screen bg-slate-900 flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8 space-y-6">
-          <div className="text-center space-y-2">
-            <div className="w-16 h-16 bg-indigo-600 rounded-2xl mx-auto flex items-center justify-center text-white mb-4">
-              <ShoppingCart size={32} />
-            </div>
-            <h1 className="text-2xl font-bold text-slate-900">IndoTech Minimarket</h1>
-            <p className="text-slate-500 text-sm">Sistem Kasir Pintar & Terintegrasi</p>
-          </div>
-          <button
-            onClick={() => {
-              handleGoogleLogin();
-            }}
-            className="w-full py-4 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-2xl font-bold transition-all flex items-center justify-center space-x-2 shadow-sm"
-          >
-            <LogIn size={20} className="text-indigo-600" />
-            <span>Masuk dengan Google</span>
-          </button>
-        </div>
-      </div>
-    );
+    return <LoginScreen onGoogleLogin={handleGoogleLogin} />;
   }
 
   const CustomTooltip = ({ active, payload, label }: any) => {
@@ -2051,8 +2031,15 @@ export default function App() {
       )
     : null;
 
-  const handlePrintReceipt = () => {
-    PrinterService.print();
+  const handlePrintReceipt = async () => {
+    try {
+      await PrinterService.print(receiptData);
+    } catch (error) {
+      console.error("PRINT", error);
+      // Never block the cashier: fall back to the print dialog that always works.
+      showToast(`${error instanceof Error ? error.message : "Printer gagal"} — memakai dialog print.`);
+      window.print();
+    }
   };
 
   return (

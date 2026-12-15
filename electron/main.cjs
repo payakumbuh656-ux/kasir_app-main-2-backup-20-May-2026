@@ -42,6 +42,24 @@ ipcMain.handle("printer:getPrinters", async () => {
   return printers;
 });
 
+// Silent receipt print: render the receipt in a hidden window and send it straight to the printer.
+ipcMain.handle("printer:printReceipt", async (_event, job) => {
+  const win = new BrowserWindow({ show: false, webPreferences: { javascript: false } });
+  try {
+    await win.loadURL("data:text/html;charset=utf-8," + encodeURIComponent(String(job?.html ?? "")));
+    return await new Promise((resolve) => {
+      win.webContents.print(
+        { silent: true, printBackground: false, deviceName: job?.deviceName || undefined, margins: { marginType: "none" } },
+        (success, failureReason) => resolve({ ok: success, error: success ? undefined : failureReason })
+      );
+    });
+  } catch (error) {
+    return { ok: false, error: String(error?.message ?? error) };
+  } finally {
+    setTimeout(() => !win.isDestroyed() && win.destroy(), 1000);
+  }
+});
+
 ipcMain.handle("updater:check", async () => {
   console.log("IPC updater:check dipanggil");
 

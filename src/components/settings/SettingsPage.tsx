@@ -46,11 +46,6 @@ export default function SettingsPage({
 }: SettingsPageProps) {
   return (
     <>
-      <header className="mb-6">
-        <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">Pengaturan</h1>
-
-        <p className="mt-1 text-sm text-slate-500">Toko, printer, staf, dan keamanan.</p>
-      </header>
 
       <SettingsMenu settingsTab={settingsTab} setSettingsTab={setSettingsTab} />
 

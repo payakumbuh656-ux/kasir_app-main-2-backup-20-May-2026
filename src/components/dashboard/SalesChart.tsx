@@ -1,4 +1,4 @@
-import { Bar, CartesianGrid, Cell, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 export interface SalesPoint {
   day: string;
@@ -10,9 +10,23 @@ const rupiah = (value: number) => `Rp ${Math.round(value).toLocaleString("id-ID"
 
 function shortRupiah(value: number) {
   if (value >= 1_000_000_000) return `${(value / 1_000_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })}M`;
-  if (value >= 1_000_000) return `${(value / 1_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })}jt`;
+  if (value >= 1_000_000) return `${Math.round(value / 1_000_000)}jt`;
   if (value >= 1_000) return `${Math.round(value / 1_000)}rb`;
   return `${value}`;
+}
+
+function DayTick({ x, y, payload, data }: any) {
+  const point = (data as SalesPoint[])[payload.index];
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <text dy={14} textAnchor="middle" fill="#334155" fontSize={12} fontWeight={600}>
+        {payload.value}
+      </text>
+      <text dy={30} textAnchor="middle" fill="#94a3b8" fontSize={11}>
+        {point ? `${point.trx} trx` : ""}
+      </text>
+    </g>
+  );
 }
 
 function ChartTooltip({ active, payload, label }: any) {
@@ -59,38 +73,27 @@ export default function SalesChart({ data }: { data: SalesPoint[] }) {
         </div>
       </div>
 
-      <div className="mt-5 h-[260px]">
+      <div className="mt-5 h-[280px]">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={data} margin={{ top: 8, right: 4, left: 0, bottom: 0 }} barCategoryGap="28%">
+          <BarChart data={data} margin={{ top: 8, right: 0, left: 0, bottom: 0 }} barCategoryGap="30%">
             <CartesianGrid vertical={false} stroke="#eef0f4" />
-            <XAxis dataKey="day" tickLine={false} axisLine={false} tick={{ fill: "#64748b", fontSize: 12 }} dy={6} />
+            <XAxis dataKey="day" tickLine={false} axisLine={false} height={40} interval={0} tick={<DayTick data={data} />} />
             <YAxis
-              yAxisId="sales"
               tickLine={false}
               axisLine={false}
               width={48}
+              tickCount={4}
+              allowDecimals={false}
               tick={{ fill: "#94a3b8", fontSize: 11 }}
               tickFormatter={shortRupiah}
             />
-            <YAxis yAxisId="trx" orientation="right" hide allowDecimals={false} />
-            <Tooltip content={<ChartTooltip />} cursor={{ fill: "#f1f5f9" }} />
-            <Bar yAxisId="sales" dataKey="sales" name="Omzet" radius={[6, 6, 0, 0]} maxBarSize={44}>
+            <Tooltip content={<ChartTooltip />} cursor={false} />
+            <Bar dataKey="sales" name="Omzet" radius={[8, 8, 8, 8]} maxBarSize={48} background={{ fill: "#eef0f6", radius: 8 } as any}>
               {data.map((_, index) => (
-                <Cell key={index} fill={index === lastIndex ? "#4f46e5" : "#c7d2fe"} />
+                <Cell key={index} fill={index === lastIndex ? "#4f46e5" : "#a5b4fc"} />
               ))}
             </Bar>
-            <Line
-              yAxisId="trx"
-              type="monotone"
-              dataKey="trx"
-              name="Transaksi"
-              stroke="#0f172a"
-              strokeWidth={1.5}
-              strokeDasharray="4 4"
-              dot={{ r: 2.5, fill: "#0f172a" }}
-              activeDot={{ r: 4 }}
-            />
-          </ComposedChart>
+          </BarChart>
         </ResponsiveContainer>
       </div>
 
@@ -99,10 +102,7 @@ export default function SalesChart({ data }: { data: SalesPoint[] }) {
           <span className="h-2.5 w-2.5 rounded-sm bg-indigo-600" /> Omzet hari ini
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm bg-indigo-200" /> Hari sebelumnya
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="w-4 border-t-[1.5px] border-dashed border-slate-900" /> Transaksi
+          <span className="h-2.5 w-2.5 rounded-sm bg-indigo-300" /> Hari sebelumnya
         </span>
       </div>
     </div>

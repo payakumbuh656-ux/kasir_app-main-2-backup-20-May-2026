@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { truncateText } from "./lib/truncateText";
+import { useIncrementalList } from "./hooks/useIncrementalList";
 import useBarcodeScanner from "./core/useBarcodeScanner";
 import { createStockMovement } from "./services/stockMovement";
 import { createReturn } from "./modules/returns/returnService";
@@ -203,6 +204,11 @@ export default function App() {
   });
 
   const [view, setView] = useState<"pos" | "stock" | "history" | "reports" | "dashboard" | "settings" | "">("pos");
+  const mainRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    mainRef.current?.scrollTo(0, 0);
+    mainRef.current?.querySelectorAll<HTMLElement>(".overflow-y-auto").forEach((el) => (el.scrollTop = 0));
+  }, [view]);
 
   const [settingsTab, setSettingsTab] = useState<"store" | "printer" | "staff" | "security">("store");
 
@@ -396,8 +402,56 @@ export default function App() {
 
   const textSecondary = darkMode ? "text-slate-400" : "text-slate-500";
 
-  const todaySales = transactions
-    .filter((t) => {
+  const {
+    todaySales,
+    yesterday,
+    yesterdaySales,
+    salesGrowth,
+    todayTransactions,
+    yesterdayTransactions,
+    transactionGrowth,
+    monthSales,
+    filteredTransactions,
+    totalTransactions,
+    salesChartData,
+    totalProfit,
+    yesterdayProfit,
+    profitGrowth,
+    averageTransaction,
+    bestSeller,
+  } = useMemo(() => {
+    const productById = new Map(products.map((p) => [p.id, p]));
+    const todaySales = transactions
+      .filter((t) => {
+        const trxDate = new Date(t.date);
+
+        return (
+          trxDate.getDate() === now.getDate() &&
+          trxDate.getMonth() === now.getMonth() &&
+          trxDate.getFullYear() === now.getFullYear()
+        );
+      })
+      .reduce((acc, t) => acc + t.total, 0);
+
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    const yesterdaySales = transactions
+      .filter((t) => {
+        const trxDate = new Date(t.date);
+
+        return (
+          trxDate.getDate() === yesterday.getDate() &&
+          trxDate.getMonth() === yesterday.getMonth() &&
+          trxDate.getFullYear() === yesterday.getFullYear()
+        );
+      })
+      .reduce((acc, t) => acc + t.total, 0);
+
+    const salesGrowth =
+      yesterdaySales > 0 ? ((todaySales - yesterdaySales) / yesterdaySales) * 100 : todaySales > 0 ? 100 : 0;
+
+    const todayTransactions = transactions.filter((t) => {
       const trxDate = new Date(t.date);
 
       return (
@@ -405,14 +459,9 @@ export default function App() {
         trxDate.getMonth() === now.getMonth() &&
         trxDate.getFullYear() === now.getFullYear()
       );
-    })
-    .reduce((acc, t) => acc + t.total, 0);
+    }).length;
 
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-
-  const yesterdaySales = transactions
-    .filter((t) => {
+    const yesterdayTransactions = transactions.filter((t) => {
       const trxDate = new Date(t.date);
 
       return (
@@ -420,119 +469,74 @@ export default function App() {
         trxDate.getMonth() === yesterday.getMonth() &&
         trxDate.getFullYear() === yesterday.getFullYear()
       );
-    })
-    .reduce((acc, t) => acc + t.total, 0);
+    }).length;
 
-  const salesGrowth =
-    yesterdaySales > 0 ? ((todaySales - yesterdaySales) / yesterdaySales) * 100 : todaySales > 0 ? 100 : 0;
+    const transactionGrowth =
+      yesterdayTransactions > 0
+        ? ((todayTransactions - yesterdayTransactions) / yesterdayTransactions) * 100
+        : todayTransactions > 0
+          ? 100
+          : 0;
 
-  const todayTransactions = transactions.filter((t) => {
-    const trxDate = new Date(t.date);
+    const monthSales = transactions
+      .filter((t) => {
+        const trxDate = new Date(t.date);
+        const now = new Date();
 
-    return (
-      trxDate.getDate() === now.getDate() &&
-      trxDate.getMonth() === now.getMonth() &&
-      trxDate.getFullYear() === now.getFullYear()
-    );
-  }).length;
+        return trxDate.getMonth() === now.getMonth() && trxDate.getFullYear() === now.getFullYear();
+      })
+      .reduce((acc, t) => acc + t.total, 0);
 
-  const yesterdayTransactions = transactions.filter((t) => {
-    const trxDate = new Date(t.date);
-
-    return (
-      trxDate.getDate() === yesterday.getDate() &&
-      trxDate.getMonth() === yesterday.getMonth() &&
-      trxDate.getFullYear() === yesterday.getFullYear()
-    );
-  }).length;
-
-  const transactionGrowth =
-    yesterdayTransactions > 0
-      ? ((todayTransactions - yesterdayTransactions) / yesterdayTransactions) * 100
-      : todayTransactions > 0
-        ? 100
-        : 0;
-
-  const monthSales = transactions
-    .filter((t) => {
+    const filteredTransactions = transactions.filter((t) => {
       const trxDate = new Date(t.date);
       const now = new Date();
 
-      return trxDate.getMonth() === now.getMonth() && trxDate.getFullYear() === now.getFullYear();
-    })
-    .reduce((acc, t) => acc + t.total, 0);
+      if (ownerPeriod === "today") {
+        return (
+          trxDate.getDate() === now.getDate() &&
+          trxDate.getMonth() === now.getMonth() &&
+          trxDate.getFullYear() === now.getFullYear()
+        );
+      }
 
-  const filteredTransactions = transactions.filter((t) => {
-    const trxDate = new Date(t.date);
-    const now = new Date();
+      if (ownerPeriod === "month") {
+        return trxDate.getMonth() === now.getMonth() && trxDate.getFullYear() === now.getFullYear();
+      }
 
-    if (ownerPeriod === "today") {
-      return (
-        trxDate.getDate() === now.getDate() &&
-        trxDate.getMonth() === now.getMonth() &&
-        trxDate.getFullYear() === now.getFullYear()
-      );
-    }
-
-    if (ownerPeriod === "month") {
-      return trxDate.getMonth() === now.getMonth() && trxDate.getFullYear() === now.getFullYear();
-    }
-
-    return trxDate.getFullYear() === now.getFullYear();
-  });
-
-  const totalTransactions = filteredTransactions.length;
-  const salesChartData = [...Array(7)].map((_, index) => {
-    const date = new Date();
-
-    date.setDate(date.getDate() - (6 - index));
-
-    const dayName = date.toLocaleDateString("id-ID", {
-      weekday: "short",
+      return trxDate.getFullYear() === now.getFullYear();
     });
 
-    const dayTransactions = transactions.filter((t) => {
-      const trxDate = new Date(t.date);
+    const totalTransactions = filteredTransactions.length;
+    const salesChartData = [...Array(7)].map((_, index) => {
+      const date = new Date();
 
-      return (
-        trxDate.getDate() === date.getDate() &&
-        trxDate.getMonth() === date.getMonth() &&
-        trxDate.getFullYear() === date.getFullYear()
-      );
+      date.setDate(date.getDate() - (6 - index));
+
+      const dayName = date.toLocaleDateString("id-ID", {
+        weekday: "short",
+      });
+
+      const dayTransactions = transactions.filter((t) => {
+        const trxDate = new Date(t.date);
+
+        return (
+          trxDate.getDate() === date.getDate() &&
+          trxDate.getMonth() === date.getMonth() &&
+          trxDate.getFullYear() === date.getFullYear()
+        );
+      });
+
+      return {
+        day: dayName,
+        sales: dayTransactions.reduce((a, b) => a + b.total, 0),
+        trx: dayTransactions.length,
+      };
     });
 
-    return {
-      day: dayName,
-      sales: dayTransactions.reduce((a, b) => a + b.total, 0),
-      trx: dayTransactions.length,
-    };
-  });
-
-  const totalProfit = filteredTransactions.reduce((acc, t) => {
-    const profit = t.items.reduce((sum: number, it: any) => {
-      const product = products.find((p) => p.id === it.id);
-
-      const modal = product?.modal || 0;
-
-      return sum + (it.price - modal) * it.quantity;
-    }, 0);
-
-    return acc + profit;
-  }, 0);
-
-  const yesterdayProfit = transactions
-    .filter((t) => {
-      const trxDate = new Date(t.date);
-
-      return (
-        trxDate.getDate() === yesterday.getDate() &&
-        trxDate.getMonth() === yesterday.getMonth() &&
-        trxDate.getFullYear() === yesterday.getFullYear()
-      );
-    })
-    .reduce((acc, t) => {
+    const totalProfit = filteredTransactions.reduce((acc, t) => {
       const profit = t.items.reduce((sum: number, it: any) => {
-        const product = products.find((p) => p.id === it.id);
+        const product = productById.get(it.id);
+
         const modal = product?.modal || 0;
 
         return sum + (it.price - modal) * it.quantity;
@@ -541,25 +545,49 @@ export default function App() {
       return acc + profit;
     }, 0);
 
-  const profitGrowth =
-    yesterdayProfit > 0 ? ((totalProfit - yesterdayProfit) / yesterdayProfit) * 100 : totalProfit > 0 ? 100 : 0;
+    const yesterdayProfit = transactions
+      .filter((t) => {
+        const trxDate = new Date(t.date);
 
-  const averageTransaction =
-    totalTransactions > 0 ? filteredTransactions.reduce((acc, t) => acc + t.total, 0) / totalTransactions : 0;
+        return (
+          trxDate.getDate() === yesterday.getDate() &&
+          trxDate.getMonth() === yesterday.getMonth() &&
+          trxDate.getFullYear() === yesterday.getFullYear()
+        );
+      })
+      .reduce((acc, t) => {
+        const profit = t.items.reduce((sum: number, it: any) => {
+          const product = productById.get(it.id);
+          const modal = product?.modal || 0;
 
-  const bestSeller = (() => {
-    const counts: Record<string, number> = {};
+          return sum + (it.price - modal) * it.quantity;
+        }, 0);
 
-    transactions.forEach((t) => {
-      t.items.forEach((item: any) => {
-        counts[item.name] = (counts[item.name] || 0) + item.quantity;
+        return acc + profit;
+      }, 0);
+
+    const profitGrowth =
+      yesterdayProfit > 0 ? ((totalProfit - yesterdayProfit) / yesterdayProfit) * 100 : totalProfit > 0 ? 100 : 0;
+
+    const averageTransaction =
+      totalTransactions > 0 ? filteredTransactions.reduce((acc, t) => acc + t.total, 0) / totalTransactions : 0;
+
+    const bestSeller = (() => {
+      const counts: Record<string, number> = {};
+
+      transactions.forEach((t) => {
+        t.items.forEach((item: any) => {
+          counts[item.name] = (counts[item.name] || 0) + item.quantity;
+        });
       });
-    });
 
-    const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
 
-    return sorted[0]?.[0] || "-";
-  })();
+      return sorted[0]?.[0] || "-";
+    })();
+
+    return { todaySales, yesterday, yesterdaySales, salesGrowth, todayTransactions, yesterdayTransactions, transactionGrowth, monthSales, filteredTransactions, totalTransactions, salesChartData, totalProfit, yesterdayProfit, profitGrowth, averageTransaction, bestSeller };
+  }, [transactions, products, ownerPeriod]);
 
   // Firebase Sync
   useEffect(() => {
@@ -860,6 +888,35 @@ export default function App() {
   const [scannerBuffer, setScannerBuffer] = useState("");
   const [stockCategory, setStockCategory] = useState("Semua");
   const [stockSort, setStockSort] = useState("az");
+
+  const stockProducts = useMemo(() => {
+    const keyword = stockSearch.toLowerCase();
+    return products
+      .filter((p) => {
+        const matchSearch =
+          p.name.toLowerCase().includes(keyword) ||
+          p.barcode.toLowerCase().includes(keyword) ||
+          (p.supplier || "").toLowerCase().includes(keyword);
+        const matchCategory = stockCategory === "Semua" || p.category === stockCategory;
+        return matchSearch && matchCategory;
+      })
+      .sort((a, b) => {
+        switch (stockSort) {
+          case "az":
+            return a.name.localeCompare(b.name);
+          case "za":
+            return b.name.localeCompare(a.name);
+          case "stock-low":
+            return a.stock - b.stock;
+          case "stock-high":
+            return b.stock - a.stock;
+          default:
+            return 0;
+        }
+      });
+  }, [products, stockSearch, stockCategory, stockSort]);
+  const stockPage = useIncrementalList(stockProducts, 50, `${stockSearch}|${stockCategory}|${stockSort}`);
+  const posPage = useIncrementalList(posProducts, 60, `${manualSearch}|${posCategory}`);
 
   const barcodeRef = useRef<HTMLInputElement>(null);
   const addProductBarcodeRef = useRef<HTMLInputElement>(null);
@@ -1623,25 +1680,27 @@ export default function App() {
     );
   };
 
-  const topProducts = products
-    .map((product) => {
-      const sold = transactions.reduce((total, trx) => {
-        const item = trx.items.find((i: any) => i.id === product.id);
-        return total + (item ? item.quantity : 0);
-      }, 0);
+  const topProducts = useMemo(() => {
+    const soldById = new Map<string, number>();
+    for (const trx of transactions) {
+      for (const item of trx.items as any[]) {
+        soldById.set(item.id, (soldById.get(item.id) || 0) + (item.quantity || 0));
+      }
+    }
+    return products
+      .map((product) => ({ ...product, sold: soldById.get(product.id) || 0 }))
+      .sort((a, b) => b.sold - a.sold)
+      .slice(0, 5);
+  }, [transactions, products]);
 
-      return {
-        name: product.name,
-        sold,
-      };
-    })
-    .sort((a, b) => b.sold - a.sold)
-    .slice(0, 5);
-
-  const lowStockProducts = products
-    .filter((product) => product.stock <= 10)
-    .sort((a, b) => a.stock - b.stock)
-    .slice(0, 5);
+  const lowStockProducts = useMemo(
+    () =>
+      products
+        .filter((product) => product.stock <= 10)
+        .sort((a, b) => a.stock - b.stock)
+        .slice(0, 5),
+    [products]
+  );
 
   if (loadingStore) {
     return (
@@ -2089,21 +2148,30 @@ export default function App() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 min-w-0 overflow-auto flex flex-col pb-16 md:pb-0">
+      <main ref={mainRef} className="flex-1 min-w-0 overflow-auto flex flex-col pb-16 md:pb-0">
         {/* VIEW: POS / KASIR */}
         {view === "pos" && (
           <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-auto">
             <div className="flex-1 min-h-0 min-w-0 md:p-3 flex flex-col">
              <section className="flex-1 min-h-0 overflow-y-auto bg-white md:rounded-[22px] md:border md:border-white/80 md:shadow-soft p-4 md:p-6">
-              <header className="flex flex-col xl:flex-row justify-between xl:items-center gap-4">
-                <div className="min-w-0">
-                  <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">Kasir</h1>
-                  <p className="mt-1 text-slate-500 text-sm truncate">
-                    {storeName ? <span className="font-semibold text-slate-700">{storeName}</span> : null}
-                    {storeName ? " · " : ""}Scan barcode atau ketik nama barang.
-                  </p>
+              <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="flex min-w-0 items-center gap-3">
+                  {storeLogo ? (
+                    <img src={storeLogo} alt="" className="h-11 w-11 shrink-0 rounded-xl border border-slate-200 bg-white object-contain p-1" />
+                  ) : (
+                    <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-indigo-50 text-sm font-extrabold text-indigo-700">
+                      {(() => {
+                        const words = (storeName || "Toko").replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).filter(Boolean);
+                        return (words.length > 1 ? words[0][0] + words[1][0] : (words[0] || "T").slice(0, 2)).toUpperCase();
+                      })()}
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <h1 className="truncate text-lg font-bold leading-tight text-slate-900">{storeName || "Kasir"}</h1>
+                    <p className="truncate text-xs text-slate-500">Scan barcode atau ketik nama barang</p>
+                  </div>
                 </div>
-                <div className="relative w-full xl:w-96">
+                <div className="relative w-full lg:max-w-sm xl:max-w-md">
                   <Barcode className="absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-400" size={18} />
                   <input
                     ref={barcodeRef}
@@ -2142,7 +2210,7 @@ export default function App() {
               )}
 
               <div className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-3 md:gap-4">
-                {posProducts.map((product) => (
+                {posPage.visible.map((product) => (
                     <div
                       key={product.id}
                       onClick={() => addToCart(product)}
@@ -2174,6 +2242,11 @@ export default function App() {
                     </div>
                   ))}
               </div>
+              {posPage.hasMore && (
+                <div ref={posPage.sentinelRef} className="py-6 text-center text-sm text-slate-400">
+                  Memuat barang lainnya…
+                </div>
+              )}
             </section>
             </div>
 
@@ -2372,17 +2445,9 @@ export default function App() {
 
         {/* VIEW: STOCK MANAGEMENT */}
         {view === "stock" && canAccess("inventory") && (
-          <div className="p-4 md:p-6 xl:p-8 overflow-y-auto flex-1 animate-in fade-in duration-300">
-            <header className="flex flex-col md:flex-row justify-between md:items-center gap-4 mb-8">
-              <div>
-                <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
-                  Stok Barang
-                </h1>
+          <div className="p-4 md:p-6 xl:p-8 overflow-y-auto flex-1">
+            <header className="flex justify-end gap-4 mb-5">
 
-                <p className={`text-sm ${darkMode ? "text-slate-400" : "text-slate-500"}`}>
-                  Kelola katalog, harga, dan stok barang.
-                </p>
-              </div>
 
               {canAccess("editProduct") && (
                 <button
@@ -2509,37 +2574,7 @@ export default function App() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 font-medium">
-                        {products
-                          .filter((p) => {
-                            const keyword = stockSearch.toLowerCase();
-
-                            const matchSearch =
-                              p.name.toLowerCase().includes(keyword) ||
-                              p.barcode.toLowerCase().includes(keyword) ||
-                              p.supplier.toLowerCase().includes(keyword);
-
-                            const matchCategory = stockCategory === "Semua" || p.category === stockCategory;
-
-                            return matchSearch && matchCategory;
-                          })
-                          .sort((a, b) => {
-                            switch (stockSort) {
-                              case "az":
-                                return a.name.localeCompare(b.name);
-
-                              case "za":
-                                return b.name.localeCompare(a.name);
-
-                              case "stock-low":
-                                return a.stock - b.stock;
-
-                              case "stock-high":
-                                return b.stock - a.stock;
-
-                              default:
-                                return 0;
-                            }
-                          })
+                        {stockPage.visible
                           .map((p) => (
                             <tr
                               key={p.id}
@@ -2636,6 +2671,13 @@ export default function App() {
                           ))}
                       </tbody>
                     </table>
+                    {stockPage.hasMore && (
+                      <div ref={stockPage.sentinelRef} className="py-4 text-center">
+                        <button type="button" onClick={stockPage.showMore} className="ui-btn-outline text-sm">
+                          Tampilkan lebih banyak ({stockPage.remaining} lagi)
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -2987,14 +3029,9 @@ export default function App() {
 
         {/* VIEW: HISTORY TRANSAKSI */}
         {view === "history" && canAccess("salesHistory") && (
-          <div className="w-full max-w-[1800px] mx-auto px-4 sm:px-5 md:px-6 lg:px-8 xl:px-10 2xl:px-12 py-6 overflow-y-auto flex-1 animate-in slide-in-from-bottom duration-500">
-            <header className="flex flex-wrap items-center justify-between gap-4 mb-6">
-              <div>
-                <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">Riwayat Penjualan</h1>
+          <div className="w-full max-w-[1800px] mx-auto px-4 sm:px-5 md:px-6 lg:px-8 xl:px-10 2xl:px-12 py-6 overflow-y-auto flex-1">
+            <header className="flex flex-wrap items-center justify-end gap-4 mb-5">
 
-                <p className={`text-sm ${textSecondary}`}>Semua transaksi yang sudah selesai.</p>
-
-              </div>
 
               <button
                 onClick={handleDeleteAllTransactions}
@@ -3166,11 +3203,8 @@ export default function App() {
 
         {view === "dashboard" && canAccess("dashboard") && (
           <div className="p-4 md:p-6 xl:p-8 overflow-y-auto flex-1">
-            <header className="flex flex-wrap items-end justify-between gap-4 mb-6">
-              <div>
-                <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">Laporan Penjualan</h1>
-                <p className="text-sm text-slate-500">Ringkasan penjualan, keuntungan, dan kas.</p>
-              </div>
+            <header className="flex flex-wrap items-center justify-end gap-4 mb-5">
+
 
               <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
                 {[
@@ -3422,7 +3456,7 @@ export default function App() {
         )}
 
         {view === "settings" && getCurrentMode(user?.uid ?? "") === "OWNER" && (
-          <div className="p-8 overflow-y-auto flex-1 animate-in fade-in duration-300">
+          <div className="p-8 overflow-y-auto flex-1">
             <SettingsPage
               settingsTab={settingsTab}
               setSettingsTab={setSettingsTab}

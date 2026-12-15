@@ -19,6 +19,10 @@ import { filterHistoryTransactions, getHistoryRange, getHistorySales, type Histo
 import { formatReceipt } from "./modules/receipt/receiptFormatter";
 import { PrinterService } from "./modules/receipt/printer/PrinterService";
 import LoginScreen from "./components/auth/LoginScreen";
+import { GoogleSignIn } from "@capawesome/capacitor-google-sign-in";
+
+// Web OAuth client of the Firebase project (google-services.json, client_type 3).
+const GOOGLE_WEB_CLIENT_ID = "118173796227-a1udpbo8herjkqojj2qqbrb428gvh7j6.apps.googleusercontent.com";
 import StoreSettings from "./components/settings/StoreSettings";
 import SettingsMenu from "./components/settings/SettingsMenu";
 import PrinterSettings from "./components/settings/PrinterSettings";
@@ -894,7 +898,14 @@ export default function App() {
         prompt: "select_account",
       });
 
-      await signInWithPopup(auth, provider);
+      if (Capacitor.isNativePlatform()) {
+        // APK: popup login does not work inside the app WebView, use native Google Sign-In.
+        await GoogleSignIn.initialize({ clientId: GOOGLE_WEB_CLIENT_ID });
+        const { idToken } = await GoogleSignIn.signIn();
+        await signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
+      } else {
+        await signInWithPopup(auth, provider);
+      }
       showToast("Berhasil login dengan Google!");
     } catch (error) {
       console.error(error);

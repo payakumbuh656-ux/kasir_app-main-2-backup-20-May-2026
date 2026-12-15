@@ -37,7 +37,7 @@ export default function LoginScreen({ onGoogleLogin }: LoginScreenProps) {
   };
 
   return (
-    <div className="min-h-screen w-full flex bg-slate-50 font-sans">
+    <div className="min-h-dvh w-full flex bg-slate-50 font-sans">
       {/* Brand panel */}
       <aside className="relative hidden lg:flex lg:w-[55%] overflow-hidden bg-gradient-to-br from-indigo-700 via-indigo-600 to-violet-700 text-white">
         <div className="absolute -top-32 -left-32 w-[28rem] h-[28rem] rounded-full bg-white/10 blur-3xl" />

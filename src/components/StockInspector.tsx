@@ -162,7 +162,7 @@ export default function StockInspector({
   return (
     <aside
       key={selectedProduct.id}
-      className="h-screen overflow-y-auto overscroll-contain bg-white shadow-2xl pd-10 will-change-scroll [scrollbar-gutter:stable] [-webkit-overflow-scrolling:touch]"
+      className="h-dvh overflow-y-auto overscroll-contain bg-white shadow-2xl pd-10 will-change-scroll [scrollbar-gutter:stable] [-webkit-overflow-scrolling:touch]"
     >
       {" "}
       {/* ================= HEADER ================= */}

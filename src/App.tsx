@@ -1629,7 +1629,7 @@ export default function App() {
 
   if (loadingStore) {
     return (
-      <div className="h-screen flex items-center justify-center bg-slate-900 text-white">
+      <div className="h-dvh flex items-center justify-center bg-slate-900 text-white">
         <div className="text-center">
           <h2 className="text-2xl font-bold">Memuat data toko...</h2>
           <p className="text-slate-400 mt-2">Mohon tunggu sebentar</p>
@@ -2055,13 +2055,13 @@ export default function App() {
 
   return (
     <div
-      className={`flex h-screen font-sans text-sm ${
+      className={`flex h-dvh font-sans text-sm ${
         darkMode ? "bg-slate-950 text-slate-100" : "bg-slate-50 text-slate-800"
       }`}
     >
       {/* Sidebar Navigation */}
       <aside
-        className={`hidden md:flex w-20 h-screen sticky top-0 border-r flex-col flex-shrink-0 ${
+        className={`hidden md:flex w-20 h-dvh sticky top-0 border-r flex-col flex-shrink-0 ${
           darkMode ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200"
         }`}
       >
@@ -2177,15 +2177,15 @@ export default function App() {
         {view === "pos" && (
           <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-auto">
             <div className="flex-1 min-h-0 p-4 md:p-6 xl:p-8 overflow-y-auto">
-              <header className="flex flex-col md:flex-row justify-between md:items-center gap-4 mb-8">
+              <header className="flex flex-col xl:flex-row justify-between xl:items-center gap-4 mb-6 md:mb-8">
                 <div>
-                  <h1 className="text-2xl md:text-3xl xl:text-4xl font-bold text-slate-900">
+                  <h1 className="text-2xl md:text-3xl xl:text-4xl font-bold text-slate-900 break-words">
                     {storeName || "IndoTech POS"}
                   </h1>
                   <p className="text-xs font-medium text-indigo-600">Powered by IndoTech</p>
                   <p className="text-slate-500 text-sm">Scan barcode atau ketik nama barang.</p>
                 </div>
-                <div className="relative w-full md:w-80">
+                <div className="relative w-full xl:w-80">
                   <Barcode className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                   <input
                     ref={barcodeRef}
@@ -2239,7 +2239,7 @@ export default function App() {
 
             {/* Right Cart Summary */}
             <aside
-              className={`w-full lg:w-80 xl:w-96 border-t lg:border-t-0 lg:border-l flex flex-col ${
+              className={`w-full md:w-72 lg:w-80 xl:w-96 md:flex-shrink-0 border-t md:border-t-0 md:border-l flex flex-col ${
                 darkMode ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200"
               }`}
             >
@@ -2543,19 +2543,19 @@ export default function App() {
                   }`}
                 >
                   <div className="overflow-x-auto overflow-y-visible xl:overflow-x-visible">
-                    <table className="w-full xl:min-w-0 min-w-[1100px]">
+                    <table className="w-full min-w-[620px] xl:min-w-0">
                       <thead className="bg-slate-50 border-b border-slate-200">
                         <tr>
-                          <th className="px-6 py-4 text-xs font-bold text-slate-400 uppercase">Barcode</th>
-                          <th className="px-6 py-4 text-xs font-bold text-slate-400 uppercase">Nama Barang</th>
-                          <th className="px-6 py-4 text-xs font-bold text-slate-400 uppercase">Supplier</th>
-                          <th className="px-6 py-4 text-xs font-bold text-slate-400 uppercase">Kategori</th>
-                          <th className="px-6 py-4 text-xs font-bold text-slate-400 uppercase text-right">Modal</th>
-                          <th className="px-6 py-4 text-xs font-bold text-slate-400 uppercase text-right">
+                          <th className="hidden xl:table-cell px-4 xl:px-6 py-4 text-xs font-bold text-slate-400 uppercase">Barcode</th>
+                          <th className="px-4 xl:px-6 py-4 text-xs font-bold text-slate-400 uppercase">Nama Barang</th>
+                          <th className="hidden xl:table-cell px-4 xl:px-6 py-4 text-xs font-bold text-slate-400 uppercase">Supplier</th>
+                          <th className="hidden xl:table-cell px-4 xl:px-6 py-4 text-xs font-bold text-slate-400 uppercase">Kategori</th>
+                          <th className="px-4 xl:px-6 py-4 text-xs font-bold text-slate-400 uppercase text-right">Modal</th>
+                          <th className="px-4 xl:px-6 py-4 text-xs font-bold text-slate-400 uppercase text-right">
                             Harga Jual
                           </th>
-                          <th className="px-6 py-4 text-xs font-bold text-slate-400 uppercase text-center">Stok</th>
-                          <th className="px-6 py-4 text-xs font-bold text-slate-400 uppercase text-center">Aksi</th>
+                          <th className="px-4 xl:px-6 py-4 text-xs font-bold text-slate-400 uppercase text-center">Stok</th>
+                          <th className="px-4 xl:px-6 py-4 text-xs font-bold text-slate-400 uppercase text-center">Aksi</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 font-medium">
@@ -2607,40 +2607,41 @@ export default function App() {
                                   : "hover:bg-slate-50"
                               }`}
                             >
-                              <td className="px-6 py-4 font-mono text-[11px] text-slate-400 whitespace-nowrap">
+                              <td className="hidden xl:table-cell px-4 xl:px-6 py-4 font-mono text-[11px] text-slate-400 whitespace-nowrap">
                                 {p.barcode}
                               </td>
-                              <td className="px-6 py-4 max-w-[340px]">
+                              <td className="px-4 xl:px-6 py-4 max-w-[340px]">
                                 <div title={p.name} className="space-y-1">
                                   <p className="font-bold text-slate-900 uppercase leading-5 line-clamp-2">{p.name}</p>
 
                                   <p className="text-[11px] uppercase tracking-wide text-slate-400">{p.category}</p>
+                                  {p.barcode && <p className="xl:hidden font-mono text-[10px] text-slate-400">{p.barcode}</p>}
                                 </div>
                               </td>
-                              <td className="px-6 py-4 max-w-[220px]">
+                              <td className="hidden xl:table-cell px-4 xl:px-6 py-4 max-w-[220px]">
                                 <p title={p.supplier} className="truncate text-xs uppercase text-slate-500">
                                   {p.supplier || "-"}
                                 </p>
                               </td>
-                              <td className="px-6 py-4">
+                              <td className="hidden xl:table-cell px-4 xl:px-6 py-4">
                                 <span className="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-600">
                                   {p.category}
                                 </span>
                               </td>
-                              <td className="px-6 py-4 text-right font-bold text-slate-400 whitespace-nowrap">
+                              <td className="px-4 xl:px-6 py-4 text-right font-bold text-slate-400 whitespace-nowrap">
                                 Rp {p.modal?.toLocaleString("id-ID")}
                               </td>
-                              <td className="px-6 py-4 text-right font-black text-indigo-600 whitespace-nowrap">
+                              <td className="px-4 xl:px-6 py-4 text-right font-black text-indigo-600 whitespace-nowrap">
                                 Rp {p.price.toLocaleString("id-ID")}
                               </td>
-                              <td className="px-6 py-4 text-center">
+                              <td className="px-4 xl:px-6 py-4 text-center">
                                 <span
                                   className={`px-3 py-1 rounded-full text-xs font-bold ${p.stock < 10 ? "bg-red-100 text-red-600" : "bg-green-100 text-green-600"}`}
                                 >
                                   {p.stock} {(p.unit ?? "PCS").toUpperCase()}
                                 </span>
                               </td>
-                              <td className="px-6 py-4 text-center">
+                              <td className="px-4 xl:px-6 py-4 text-center">
                                 <div className="flex justify-center space-x-2">
                                   <button
                                     onClick={(e) => {
@@ -2708,7 +2709,7 @@ export default function App() {
 
                 <div
                   key={selectedProduct?.id}
-                  className="fixed inset-y-0 right-0 z-50 w-[390px] h-screen animate-in fade-in slide-in-from-right-2 duration-150"
+                  className="fixed inset-y-0 right-0 z-50 w-[390px] h-dvh animate-in fade-in slide-in-from-right-2 duration-150"
                 >
                   <StockInspector
                     selectedProduct={selectedProduct}

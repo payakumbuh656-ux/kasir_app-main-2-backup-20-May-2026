@@ -47,7 +47,7 @@ export default function StockInspectorDrawer({
 
       <div
         key={selectedProduct.id}
-        className="fixed inset-y-0 right-0 z-50 w-[390px] h-screen overflow-y-auto overscroll-contain animate-in slide-in-from-right-4 fade-in duration-200"
+        className="fixed inset-y-0 right-0 z-50 w-[390px] h-dvh overflow-y-auto overscroll-contain animate-in slide-in-from-right-4 fade-in duration-200"
       >
         <StockInspector
           selectedProduct={selectedProduct}

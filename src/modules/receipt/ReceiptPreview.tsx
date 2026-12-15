@@ -61,7 +61,7 @@ const dummyReceipt: ReceiptData = {
 
 export default function ReceiptPreview() {
   return (
-    <div className="min-h-screen bg-gray-200 flex justify-center items-start p-10">
+    <div className="min-h-dvh bg-gray-200 flex justify-center items-start p-10">
       <div className="w-[380px] bg-white shadow-xl rounded-lg overflow-hidden">
         <Receipt receipt={dummyReceipt} />
       </div>

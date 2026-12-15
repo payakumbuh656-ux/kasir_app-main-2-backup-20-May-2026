@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Short screens: tablet landscape, small laptops, on-screen keyboard. */
+@custom-variant short (@media (max-height: 820px));
+
 @layer utilities {
   .no-scrollbar::-webkit-scrollbar {
     display: none;
@@ -85,4 +88,28 @@ body {
 
 .invoice-calendar .rdp-caption_label {
   display: none !important;
+}
+
+/* ------------------------------------------------------------------
+ * Adaptive modals (tablet + PC)
+ * Every centered overlay scrolls instead of being cut off on short
+ * screens (tablet landscape, on-screen keyboard). When the dialog fits,
+ * margin:auto keeps it centered exactly as before.
+ * Unlayered on purpose: it must win over Tailwind utility classes.
+ * ------------------------------------------------------------------ */
+.fixed.inset-0.flex.items-center {
+  align-items: flex-start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-top: max(1rem, env(safe-area-inset-top));
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+.fixed.inset-0.flex.items-center > * {
+  margin-top: auto;
+  margin-bottom: auto;
+  flex-shrink: 0;
+}
+@media (max-width: 1023px) {
+  /* Larger touch targets on tablets */
+  button, [role="button"], select { touch-action: manipulation; }
 }

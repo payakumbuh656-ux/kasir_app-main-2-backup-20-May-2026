@@ -30,7 +30,7 @@ export default function OwnerPinModal({ open, mode, onClose, onSubmit }: OwnerPi
   }
 
   return (
-    <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-900/20 px-4">
+    <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm px-4">
       <div className="w-full max-w-sm rounded-[28px] border border-slate-200 bg-white p-7 shadow-2xl">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-black text-slate-900">{mode === "SETUP" ? "Buat PIN Owner" : "Login Owner"}</h2>

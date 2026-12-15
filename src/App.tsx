@@ -20,6 +20,7 @@ import { filterHistoryTransactions, getHistoryRange, getHistorySales, type Histo
 import { formatReceipt } from "./modules/receipt/receiptFormatter";
 import { PrinterService } from "./modules/receipt/printer/PrinterService";
 import LoginScreen from "./components/auth/LoginScreen";
+import ProductExcelMenu from "./components/excel/ProductExcelMenu";
 import SalesChart from "./components/dashboard/SalesChart";
 import AppLoader from "./components/layout/AppLoader";
 import AppSidebar from "./components/layout/AppSidebar";
@@ -84,6 +85,7 @@ import {
   Eye,
   DollarSign,
   TrendingUp,
+  FileSpreadsheet,
 } from "lucide-react";
 import { db, auth, googleProvider } from "./lib/firebase";
 import { Capacitor } from "@capacitor/core";
@@ -2447,8 +2449,18 @@ export default function App() {
         {/* VIEW: STOCK MANAGEMENT */}
         {view === "stock" && canAccess("inventory") && (
           <div className="p-4 md:p-6 xl:p-8 overflow-y-auto flex-1">
-            <header className="flex justify-end gap-4 mb-5">
-
+            <header className="flex justify-end gap-3 mb-5">
+              {user && (
+                <ProductExcelMenu
+                  userId={user.uid}
+                  products={products}
+                  storeName={storeName}
+                  categories={categories}
+                  units={units}
+                  canImport={canAccess("editProduct")}
+                  notify={showToast}
+                />
+              )}
 
               {canAccess("editProduct") && (
                 <button
@@ -3031,8 +3043,39 @@ export default function App() {
         {/* VIEW: HISTORY TRANSAKSI */}
         {view === "history" && canAccess("salesHistory") && (
           <div className="w-full max-w-[1800px] mx-auto px-4 sm:px-5 md:px-6 lg:px-8 xl:px-10 2xl:px-12 py-6 overflow-y-auto flex-1">
-            <header className="flex flex-wrap items-center justify-end gap-4 mb-5">
-
+            <header className="flex flex-wrap items-center justify-end gap-3 mb-5">
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    const { exportSales } = await import("./modules/excel/excel");
+                    const fmt = (d: Date) => d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+                    await exportSales(
+                      historyTransactions.map((t: any) => ({
+                        invoice: formatInvoiceNumber(t.id),
+                        date: Number(t.date),
+                        cashier: t.createdBy?.actorName || "-",
+                        paymentMethod: t.paymentMethod || "-",
+                        status: t.status === "COMPLETED" ? (t.returnedAmount > 0 ? "Retur sebagian" : "Lunas") : t.status || "-",
+                        subtotalOriginal: Number(t.subtotalOriginal ?? t.total) || 0,
+                        total: Number(t.total) || 0,
+                        returnedAmount: Number(t.returnedAmount) || 0,
+                        items: t.items || [],
+                      })),
+                      storeName,
+                      `${fmt(historyRange.from)} – ${fmt(historyRange.to)}`
+                    );
+                  } catch (error) {
+                    console.error("EXCEL sales", error);
+                    showToast("Gagal membuat file Excel.");
+                  }
+                }}
+                disabled={historyTransactions.length === 0}
+                className="ui-btn-outline gap-2"
+              >
+                <FileSpreadsheet size={18} className="text-emerald-600" />
+                Export Excel
+              </button>
 
               <button
                 onClick={handleDeleteAllTransactions}

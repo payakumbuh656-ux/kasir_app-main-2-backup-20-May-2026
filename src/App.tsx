@@ -19,6 +19,7 @@ import { filterHistoryTransactions, getHistoryRange, getHistorySales, type Histo
 import { formatReceipt } from "./modules/receipt/receiptFormatter";
 import { PrinterService } from "./modules/receipt/printer/PrinterService";
 import LoginScreen from "./components/auth/LoginScreen";
+import AppSidebar from "./components/layout/AppSidebar";
 import { GoogleSignIn } from "@capawesome/capacitor-google-sign-in";
 
 // Web OAuth client of the Firebase project (google-services.json, client_type 3).
@@ -841,6 +842,19 @@ export default function App() {
   const [posSearch, setPosSearch] = useState("");
   const [stockSearch, setStockSearch] = useState("");
   const [manualSearch, setManualSearch] = useState("");
+  const [posCategory, setPosCategory] = useState("Semua");
+  const posCategories = useMemo(
+    () => ["Semua", ...[...new Set(products.map((p) => (p.category || "Umum").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b))],
+    [products]
+  );
+  const posProducts = useMemo(() => {
+    const query = manualSearch.toLowerCase();
+    return products.filter(
+      (p) =>
+        (posCategory === "Semua" || (p.category || "Umum").trim() === posCategory) &&
+        (p.name.toLowerCase().includes(query) || p.barcode.includes(manualSearch))
+    );
+  }, [products, manualSearch, posCategory]);
   const [scannerBuffer, setScannerBuffer] = useState("");
   const [stockCategory, setStockCategory] = useState("Semua");
   const [stockSort, setStockSort] = useState("az");
@@ -2056,137 +2070,44 @@ export default function App() {
   return (
     <div
       className={`flex h-dvh font-sans text-sm ${
-        darkMode ? "bg-slate-950 text-slate-100" : "bg-slate-50 text-slate-800"
+        darkMode ? "bg-slate-950 text-slate-100" : "ui-app-bg text-slate-800"
       }`}
     >
       {/* Sidebar Navigation */}
-      <aside
-        className={`hidden md:flex w-20 h-dvh sticky top-0 border-r flex-col flex-shrink-0 ${
-          darkMode ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200"
-        }`}
-      >
-        <div className="flex justify-center pt-6 pb-4">
-          <div
-            className={`w-10 h-10 rounded-2xl flex items-center justify-center text-white transition-all duration-300 ${
-              darkMode
-                ? "bg-indigo-600 shadow-[0_0_25px_2px_rgba(99,102,241,0.45)]"
-                : "bg-indigo-600 shadow-lg shadow-indigo-200"
-            }`}
-          >
-            <ShoppingCart size={24} />
-          </div>
-        </div>
-        <div className={"flex flex-col items-center"}>
-          <div className={`w-2 h-2 rounded-full ${user ? "bg-green-500 animate-pulse" : "bg-slate-300"}`}></div>
-
-          <span
-            className={`text-[8px] font-bold mt-1 uppercase leading-none ${
-              darkMode ? "text-slate-500" : "text-slate-400"
-            }`}
-          >
-            {user ? "Cloud" : "Offline"}
-          </span>
-
-          <div className="text-[10px] text-red-500 mt-1">
-            {getCurrentMode(user?.uid ?? "") === "OPERATOR" ? getCurrentStaff(user?.uid ?? "")?.name : "OWNER"}
-          </div>
-          <div className="w-10 h-px bg-slate-200 my-3"></div>
-        </div>
-        <nav className="flex flex-col items-center space-y-6 flex-1 mt-6">
-          {canAccess("checkout") && (
-            <button
-              onClick={() => setView("pos")}
-              className={`p-3 rounded-xl transition-all ${view === "pos" ? "text-indigo-600 bg-indigo-50" : "text-slate-400 hover:text-indigo-600 hover:bg-slate-50"}`}
-              title="Kasir"
-            >
-              <LayoutDashboard size={24} />
-            </button>
-          )}
-
-          {canAccess("inventory") && (
-            <button
-              onClick={() => setView("stock")}
-              className={`p-3 rounded-xl transition-all ${
-                view === "stock"
-                  ? "text-indigo-600 bg-indigo-50"
-                  : "text-slate-400 hover:text-indigo-600 hover:bg-slate-50"
-              }`}
-              title="Stok Barang"
-            >
-              <Package size={24} />
-            </button>
-          )}
-
-          {canAccess("salesHistory") && (
-            <button
-              onClick={() => setView("history")}
-              className={`p-3 rounded-xl transition-all ${
-                view === "history"
-                  ? "text-indigo-600 bg-indigo-50"
-                  : "text-slate-400 hover:text-indigo-600 hover:bg-slate-50"
-              }`}
-              title="Riwayat"
-            >
-              <History size={24} />
-            </button>
-          )}
-
-          {canAccess("dashboard") && (
-            <button
-              onClick={() => {
-                setView("dashboard");
-              }}
-              className={`p-3 rounded-xl transition-all ${
-                view === "dashboard"
-                  ? "text-indigo-600 bg-indigo-50"
-                  : "text-slate-400 hover:text-indigo-600 hover:bg-slate-50"
-              }`}
-              title="Dashboard Penjualan"
-            >
-              <PieChart size={24} />
-            </button>
-          )}
-
-          {getCurrentMode(user?.uid ?? "") === "OWNER" && (
-            <button
-              onClick={() => setView("settings")}
-              className={`p-3 rounded-xl transition-all ${
-                view === "settings"
-                  ? "text-indigo-600 bg-indigo-50"
-                  : "text-slate-400 hover:text-indigo-600 hover:bg-slate-50"
-              }`}
-              title="Pengaturan"
-            >
-              <Settings size={24} />
-            </button>
-          )}
-        </nav>
-        <div className="flex justify-center pb-4">
-          <button
-            onClick={handleLogout}
-            className="p-3 mb-4 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all"
-          >
-            <LogOut size={24} />
-          </button>
-        </div>
-      </aside>
+      <AppSidebar
+        view={view}
+        onNavigate={(next) => setView(next)}
+        onLogout={handleLogout}
+        online={!!user}
+        actorName={getCurrentMode(user?.uid ?? "") === "OPERATOR" ? (getCurrentStaff(user?.uid ?? "")?.name ?? "Operator") : "OWNER"}
+        isOwner={getCurrentMode(user?.uid ?? "") === "OWNER"}
+        darkMode={darkMode}
+        allowed={{
+          pos: canAccess("checkout"),
+          stock: canAccess("inventory"),
+          history: canAccess("salesHistory"),
+          dashboard: canAccess("dashboard"),
+          settings: getCurrentMode(user?.uid ?? "") === "OWNER",
+        }}
+      />
 
       {/* Main Content Area */}
-      <main className="flex-1 overflow-auto flex flex-col">
+      <main className="flex-1 min-w-0 overflow-auto flex flex-col pb-16 md:pb-0">
         {/* VIEW: POS / KASIR */}
         {view === "pos" && (
           <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-auto">
-            <div className="flex-1 min-h-0 p-4 md:p-6 xl:p-8 overflow-y-auto">
-              <header className="flex flex-col xl:flex-row justify-between xl:items-center gap-4 mb-6 md:mb-8">
-                <div>
-                  <h1 className="text-2xl md:text-3xl xl:text-4xl font-bold text-slate-900 break-words">
-                    {storeName || "IndoTech POS"}
-                  </h1>
-                  <p className="text-xs font-medium text-indigo-600">Powered by IndoTech</p>
-                  <p className="text-slate-500 text-sm">Scan barcode atau ketik nama barang.</p>
+            <div className="flex-1 min-h-0 min-w-0 md:p-3 flex flex-col">
+             <section className="flex-1 min-h-0 overflow-y-auto bg-white md:rounded-[22px] md:border md:border-white/80 md:shadow-soft p-4 md:p-6">
+              <header className="flex flex-col xl:flex-row justify-between xl:items-center gap-4">
+                <div className="min-w-0">
+                  <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">Kasir</h1>
+                  <p className="mt-1 text-slate-500 text-sm truncate">
+                    {storeName ? <span className="font-semibold text-slate-700">{storeName}</span> : null}
+                    {storeName ? " · " : ""}Scan barcode atau ketik nama barang.
+                  </p>
                 </div>
-                <div className="relative w-full xl:w-80">
-                  <Barcode className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                <div className="relative w-full xl:w-96">
+                  <Barcode className="absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-400" size={18} />
                   <input
                     ref={barcodeRef}
                     autoComplete="off"
@@ -2195,71 +2116,112 @@ export default function App() {
                     spellCheck={false}
                     type="text"
                     placeholder="Cari Barang..."
-                    className="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none"
+                    className="ui-input pl-11"
                     value={manualSearch}
                     onChange={(e) => setManualSearch(e.target.value)}
                   />
                 </div>
               </header>
 
-              <div className="grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4">
-                {products
-                  .filter(
-                    (p) => p.name.toLowerCase().includes(manualSearch.toLowerCase()) || p.barcode.includes(manualSearch)
-                  )
-                  .map((product) => (
+              <div className="mt-4 -mx-1 px-1 flex gap-2 overflow-x-auto no-scrollbar">
+                {posCategories.map((category) => (
+                  <button
+                    key={category}
+                    type="button"
+                    onClick={() => setPosCategory(category)}
+                    className={`${posCategory === category ? "ui-chip-active" : "ui-chip"} shrink-0 whitespace-nowrap capitalize`}
+                  >
+                    {category.toLowerCase()}
+                  </button>
+                ))}
+              </div>
+
+              {posProducts.length === 0 && (
+                <div className="mt-10 flex flex-col items-center text-center text-slate-400">
+                  <Package size={40} className="mb-2" />
+                  <p className="font-semibold text-slate-500">Barang tidak ditemukan</p>
+                  <p className="text-xs mt-1">Coba kata kunci atau kategori lain.</p>
+                </div>
+              )}
+
+              <div className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-3 md:gap-4">
+                {posProducts.map((product) => (
                     <div
                       key={product.id}
                       onClick={() => addToCart(product)}
-                      className="bg-white p-4 rounded-2xl border border-slate-200 hover:border-indigo-500 hover:shadow-xl transition-all cursor-pointer active:scale-95 group"
+                      className={`group relative flex flex-col rounded-2xl border-[1.5px] border-slate-100 bg-white p-2.5 transition-all duration-200 cursor-pointer select-none hover:-translate-y-1 hover:border-indigo-200 hover:shadow-lift active:scale-[0.98] ${
+                        product.stock <= 0 ? "opacity-55" : ""
+                      }`}
                     >
-                      <div className="flex justify-between items-start mb-2">
-                        <span className="text-[10px] bg-slate-100 px-2 py-0.5 rounded-md font-bold text-slate-400">
-                          {product.barcode}
-                        </span>
+                      <div className="relative mb-2.5 aspect-[16/10] overflow-hidden rounded-xl bg-gradient-to-br from-indigo-100 via-violet-100 to-indigo-200 grid place-items-center">
+                        {product.imageUrl ? (
+                          <img src={product.imageUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
+                        ) : (
+                          <span className="text-2xl font-extrabold tracking-tight text-indigo-500/70">
+                            {product.name.trim().slice(0, 2).toUpperCase()}
+                          </span>
+                        )}
                         <span
-                          className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${product.stock < 10 ? "bg-red-100 text-red-600" : "bg-green-100 text-green-600"}`}
+                          className={`ui-badge absolute top-2 right-2 shadow-sm ${
+                            product.stock <= 0
+                              ? "bg-rose-600 text-white"
+                              : product.stock < 10
+                                ? "bg-amber-100 text-amber-800"
+                                : "bg-white/90 text-emerald-700"
+                          }`}
                         >
-                          {product.stock} {(product.unit ?? "PCS").toUpperCase()}
+                          {product.stock <= 0 ? "Habis" : `${product.stock} ${(product.unit ?? "PCS").toUpperCase()}`}
                         </span>
                       </div>
                       <h3
-                        className="font-bold text-slate-900 group-hover:text-indigo-600 transition-colors uppercase line-clamp-2 leading-5"
+                        className="px-1 font-bold text-[13px] text-slate-800 group-hover:text-indigo-700 transition-colors line-clamp-2 leading-[18px] min-h-9"
                         title={product.name}
                       >
                         {truncateText(product.name, 48)}
                       </h3>
-                      <p className="text-lg font-black text-slate-900 mt-2">
-                        Rp {product.price.toLocaleString("id-ID")}
-                      </p>
+                      <div className="mt-2 px-1 flex items-center justify-between gap-2">
+                        <p className="tabular text-[15px] font-extrabold tracking-tight text-slate-900">
+                          <span className="text-xs font-bold text-slate-400 mr-0.5">Rp</span>
+                          {product.price.toLocaleString("id-ID")}
+                        </p>
+                        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-indigo-50 text-indigo-600 transition-colors group-hover:bg-indigo-600 group-hover:text-white">
+                          <Plus size={16} strokeWidth={2.5} />
+                        </span>
+                      </div>
                     </div>
                   ))}
               </div>
+            </section>
             </div>
 
             {/* Right Cart Summary */}
-            <aside
-              className={`w-full md:w-72 lg:w-80 xl:w-96 md:flex-shrink-0 border-t md:border-t-0 md:border-l flex flex-col ${
-                darkMode ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200"
-              }`}
-            >
-              <div className={`p-6 border-b ${darkMode ? `border-slate-800` : "border-slate-200"}`}>
-                <h2 className="text-xl font-bold flex items-center">
-                  Keranjang{" "}
-                  <span className="ml-2 bg-indigo-100 text-indigo-600 text-xs px-2 py-1 rounded-full">
+            <aside className="w-full md:w-72 lg:w-80 xl:w-96 md:flex-shrink-0 md:p-3 md:pl-0 flex flex-col">
+              <div
+                className={`flex-1 min-h-0 flex flex-col overflow-hidden md:rounded-[22px] border shadow-soft ${
+                  darkMode ? "bg-slate-900 border-slate-800" : "bg-white border-white/80"
+                }`}
+              >
+              <div className={`px-5 pt-5 pb-4 border-b ${darkMode ? `border-slate-800` : "border-slate-100"}`}>
+                <h2 className="text-lg font-extrabold tracking-tight flex items-center">
+                  <ShoppingCart size={19} className="mr-2 text-indigo-600" />
+                  Keranjang
+                  <span className="ml-2 grid min-w-6 h-6 place-items-center rounded-full bg-indigo-600 px-1.5 text-[11px] font-bold text-white">
                     {cart.length}
                   </span>
                 </h2>
               </div>
               <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3">
                 {cart.length === 0 ? (
-                  <div className="h-full flex flex-col items-center justify-center opacity-30 text-center">
-                    <ShoppingCart size={48} className="mb-2" />
-                    <p className="text-sm">Siap melayani pembeli</p>
+                  <div className="h-full flex flex-col items-center justify-center text-center py-10">
+                    <div className="grid h-16 w-16 place-items-center rounded-2xl bg-indigo-50 text-indigo-400 mb-3">
+                      <ShoppingCart size={30} />
+                    </div>
+                    <p className="text-sm font-semibold text-slate-600">Keranjang masih kosong</p>
+                    <p className="text-xs text-slate-400 mt-1">Pilih barang atau scan barcode.</p>
                   </div>
                 ) : (
                   cart.map((item) => (
-                    <div key={item.id} className="overflow-hidden rounded-xl border border-slate-100 bg-slate-50">
+                    <div key={item.id} className="overflow-hidden rounded-2xl border border-slate-200/70 bg-slate-50/70">
                       <div className="flex items-center space-x-3 p-3">
                         <div className="flex-1 min-w-0">
                           <h4 className="font-bold text-sm truncate uppercase">{item.name}</h4>
@@ -2396,10 +2358,17 @@ export default function App() {
                   ))
                 )}
               </div>
-              <div className="shrink-0 p-6 bg-slate-900 text-white rounded-t-3xl">
-                <div className="flex justify-between text-sm text-slate-400 mb-4 font-bold">
-                  <span>TOTAL HARGA</span>
-                  <span className="text-white text-2xl font-black">Rp {getCartSubtotal().toLocaleString("id-ID")}</span>
+              <div className="shrink-0 border-t border-slate-100 px-4 pt-3 pb-4 space-y-3">
+                <div className="flex items-center justify-between text-sm text-slate-500">
+                  <span>Jumlah barang</span>
+                  <span className="tabular font-semibold text-slate-700">{cart.reduce((sum, item) => sum + item.quantity, 0)} item</span>
+                </div>
+                <div className="flex items-center justify-between rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-violet-50 px-4 py-3">
+                  <span className="font-bold text-slate-700">Total</span>
+                  <span className="tabular text-2xl font-extrabold tracking-tight text-indigo-700">
+                    <span className="text-sm font-bold text-indigo-400 mr-1">Rp</span>
+                    {getCartSubtotal().toLocaleString("id-ID")}
+                  </span>
                 </div>
                 <button
                   disabled={cart.length === 0 || !canAccess("checkout")}
@@ -2410,11 +2379,12 @@ export default function App() {
 
                     setIsCheckoutModalOpen(true);
                   }}
-                  className="w-full py-4 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold flex items-center justify-center space-x-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="ui-btn-primary w-full py-3.5 text-[15px] font-bold"
                 >
-                  <CreditCard size={20} />
-                  <span>BAYAR / SELESAI</span>
+                  <CreditCard size={19} />
+                  <span>Bayar Sekarang</span>
                 </button>
+              </div>
               </div>
             </aside>
           </div>

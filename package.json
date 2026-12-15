@@ -17,6 +17,7 @@
     "@capacitor/cli": "^8.4.1",
     "@capacitor/core": "^8.4.1",
     "@capawesome/capacitor-google-sign-in": "^0.1.2",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@monaco-editor/react": "^4.7.0",
     "bcryptjs": "^3.0.3",
     "crypto-js": "^4.2.0",

@@ -10,6 +10,8 @@ export interface DashboardViewProps {
   setOwnerPeriod: (period: string) => void;
   todaySales: number;
   monthSales: number;
+  /** "Tahun Ini" total from monthly summaries; null while loading. */
+  yearSales?: number | null;
   transactions: any[];
   salesGrowth: number;
   totalTransactions: number;
@@ -32,6 +34,7 @@ export default function DashboardView({
   todaySales,
   monthSales,
   transactions,
+  yearSales,
   salesGrowth,
   totalTransactions,
   transactionGrowth,
@@ -107,12 +110,14 @@ export default function DashboardView({
 
               <h2 className="tabular text-[22px] leading-none font-extrabold text-slate-900 mt-1.5 whitespace-nowrap">
                 Rp{" "}
-                {(ownerPeriod === "today"
-                  ? todaySales
-                  : ownerPeriod === "month"
-                    ? monthSales
-                    : transactions.reduce((a, b) => a + b.total, 0)
-                ).toLocaleString("id-ID")}
+                {ownerPeriod === "year" && yearSales === null
+                  ? "…"
+                  : (ownerPeriod === "today"
+                      ? todaySales
+                      : ownerPeriod === "month"
+                        ? monthSales
+                        : (yearSales ?? transactions.reduce((a, b) => a + b.total, 0))
+                    ).toLocaleString("id-ID")}
               </h2>
 
               <div className="flex items-center gap-2 mt-2.5">

@@ -23,6 +23,7 @@ import { PrinterService } from "./modules/receipt/printer/PrinterService";
 import LoginScreen from "./components/auth/LoginScreen";
 import { deleteProductWithTombstone, subscribeProducts, withSync } from "./modules/products/productSync";
 import { deleteTransactionsWithTombstone, subscribeTransactions } from "./modules/transactions/transactionSync";
+import { clearMonthSummaries, invalidateMonthSummary, useYearSummary } from "./modules/reports/monthlySummary";
 import UpdateBanner from "./components/layout/UpdateBanner";
 import ProductExcelMenu from "./components/excel/ProductExcelMenu";
 import PosProductGrid from "./components/pos/PosProductGrid";
@@ -272,8 +273,10 @@ export default function App() {
     const monthStart = new Date(historyToday.getFullYear(), historyToday.getMonth(), 1).getTime();
     const yearStart = new Date(historyToday.getFullYear(), 0, 1).getTime();
     const historyStart = new Date(historyRange.from.getFullYear(), historyRange.from.getMonth(), historyRange.from.getDate()).getTime();
-    return Math.min(base, monthStart, ownerPeriod === "year" ? yearStart : Infinity, Number.isFinite(historyStart) ? historyStart : base);
-  }, [historyToday, ownerPeriod, historyRange]);
+    // "Tahun Ini" no longer loads the whole year: closed months come from monthly summaries.
+    void yearStart;
+    return Math.min(base, monthStart, Number.isFinite(historyStart) ? historyStart : base);
+  }, [historyToday, historyRange]);
 
   useEffect(() => {
     const currentUser = auth.currentUser;
@@ -1061,6 +1064,7 @@ export default function App() {
     setHistoryDeleteError("");
     try {
       await deleteTransactionsWithTombstone(target.ownerUid, [target.id]);
+      invalidateMonthSummary(target.ownerUid, Number((transactions.find((t) => t.id === target.id) as any)?.date));
       if (auth.currentUser?.uid !== target.ownerUid) return;
       if (selectedTransaction?.id === target.id) {
         setSelectedTransaction(null);
@@ -1099,6 +1103,7 @@ export default function App() {
         user.uid,
         snapshot.docs.map((docItem) => docItem.id)
       );
+      await clearMonthSummaries(user.uid);
 
       showToast("Semua riwayat transaksi berhasil dihapus");
     } catch (error) {
@@ -1750,6 +1755,42 @@ export default function App() {
       .sort((a, b) => b.sold - a.sold)
       .slice(0, 5);
   }, [transactions, products]);
+
+  // "Tahun Ini": closed months from monthly summaries (≤ 11 small reads) + this month live.
+  const yearSummary = useYearSummary(user?.uid, ownerPeriod === "year", historyToday, legacyTransactions);
+  const yearReport = useMemo(() => {
+    if (ownerPeriod !== "year") return null;
+    if (!yearSummary.ready) return { ready: false as const };
+    const now = new Date();
+    const current = transactions.filter((t) => {
+      const d = new Date(t.date);
+      return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+    });
+    const modalOf = (id: string) => products.find((p) => p.id === id)?.modal || 0;
+    const sold = new Map<string, { q: number; r: number }>(
+      [...yearSummary.items].map(([id, v]) => [id, { q: v.q, r: v.r }])
+    );
+    let total = yearSummary.total;
+    for (const t of current) {
+      total += Number(t.total) || 0;
+      for (const item of (t.items as any[]) || []) {
+        const id = String(item.id ?? item.name ?? "-");
+        const entry = sold.get(id) ?? { q: 0, r: 0 };
+        const qty = Number(item.quantity) || 0;
+        entry.q += qty;
+        entry.r += (Number(item.price) || 0) * qty;
+        sold.set(id, entry);
+      }
+    }
+    const count = yearSummary.count + current.length;
+    let profit = 0;
+    sold.forEach((v, id) => (profit += v.r - modalOf(id) * v.q));
+    const top = products
+      .map((product) => ({ ...product, sold: sold.get(product.id)?.q || 0 }))
+      .sort((a, b) => b.sold - a.sold)
+      .slice(0, 5);
+    return { ready: true as const, total, count, profit, average: count ? total / count : 0, top };
+  }, [ownerPeriod, yearSummary, transactions, products]);
 
   const lowStockProducts = useMemo(
     () =>
@@ -3299,18 +3340,19 @@ export default function App() {
             monthSales={monthSales}
             transactions={transactions}
             salesGrowth={salesGrowth}
-            totalTransactions={totalTransactions}
+            totalTransactions={yearReport?.ready ? yearReport.count : totalTransactions}
+            yearSales={yearReport ? (yearReport.ready ? yearReport.total : null) : undefined}
             transactionGrowth={transactionGrowth}
-            totalProfit={totalProfit}
+            totalProfit={yearReport?.ready ? yearReport.profit : totalProfit}
             profitGrowth={profitGrowth}
             products={products}
-            averageTransaction={averageTransaction}
+            averageTransaction={yearReport?.ready ? yearReport.average : averageTransaction}
             lowStockProducts={lowStockProducts}
             user={user}
             darkMode={darkMode}
             showToast={showToast}
             salesChartData={salesChartData}
-            topProducts={topProducts}
+            topProducts={yearReport?.ready ? yearReport.top : topProducts}
           />
         )}
 

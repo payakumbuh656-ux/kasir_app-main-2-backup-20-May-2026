@@ -31,7 +31,7 @@ const FULL_SYNC_EVERY_MS = 24 * 60 * 60 * 1000;
 const DATE_OVERLAP_MS = 15 * 60 * 1000; // covers small clock differences between devices
 const SYNC_OVERLAP_MS = 2 * 60 * 1000;
 // Until every open tab has reloaded into this version, keep the old behaviour.
-const INCREMENTAL_FROM = Date.parse("2026-12-20T00:00:00+07:00");
+const INCREMENTAL_FROM = Date.parse("2026-12-17T00:00:00+07:00");
 const storageKey = (uid: string) => `indotech_tx_sync_v1_${uid}`;
 
 interface SyncState {

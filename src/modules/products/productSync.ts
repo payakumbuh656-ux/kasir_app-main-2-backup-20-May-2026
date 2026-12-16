@@ -28,7 +28,7 @@ import type { Product } from "../../types/product";
 const FULL_SYNC_EVERY_MS = 24 * 60 * 60 * 1000;
 // Until every open tab has reloaded into this version (older tabs write without
 // syncedAt), keep the old full-read behaviour.
-const INCREMENTAL_FROM = Date.parse("2026-12-20T00:00:00+07:00");
+const INCREMENTAL_FROM = Date.parse("2026-12-17T00:00:00+07:00");
 const OVERLAP_MS = 2 * 60 * 1000; // re-read a small overlap; duplicates are harmless
 const storageKey = (uid: string) => `indotech_product_sync_v1_${uid}`;
 

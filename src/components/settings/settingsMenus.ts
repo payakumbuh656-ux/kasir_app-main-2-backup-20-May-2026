@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Printer, ShieldCheck, Store, Users, Download } from "lucide-react";
+import { Printer, ReceiptText, ShieldCheck, Store, Users, Download } from "lucide-react";
 
 import type { SettingsTab } from "../../types/settings";
 
@@ -22,6 +22,12 @@ export const SETTINGS_MENUS: SettingsMenuItem[] = [
     title: "Printer",
     subtitle: "Thermal Printer",
     icon: Printer,
+  },
+  {
+    id: "receipt",
+    title: "Struk",
+    subtitle: "Tata letak & isi",
+    icon: ReceiptText,
   },
   {
     id: "staff",

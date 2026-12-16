@@ -9,6 +9,7 @@ import {
 } from "../../modules/receipt/printer/printerConfig";
 import { connectBle, ThermalPrinter } from "../../modules/receipt/printer/drivers";
 import { buildReceiptLines, testReceipt } from "../../modules/receipt/escpos";
+import { useReceiptConfig } from "../../modules/receipt/receiptConfig";
 
 interface PrinterSettingsProps {
   darkMode: boolean;
@@ -76,7 +77,11 @@ export default function PrinterSettings({ darkMode }: PrinterSettingsProps) {
     }
   };
 
-  const preview = useMemo(() => buildReceiptLines(testReceipt("IndoTech POS")), []);
+  const receiptConfig = useReceiptConfig();
+  const preview = useMemo(
+    () => buildReceiptLines(testReceipt(localStorage.getItem("indotech_store_name") || "IndoTech POS"), receiptConfig),
+    [receiptConfig]
+  );
   const card = darkMode ? "bg-slate-900 border-slate-800 text-slate-100" : "bg-white border-slate-200 shadow-sm";
   const muted = darkMode ? "text-slate-400" : "text-slate-500";
   const needsDevice = config.mode === "electron" || config.mode === "android";
@@ -187,8 +192,8 @@ export default function PrinterSettings({ darkMode }: PrinterSettingsProps) {
       </div>
 
       <div className={`rounded-3xl border p-4 ${card}`}>
-        <p className={`text-xs font-bold uppercase tracking-wider mb-3 ${muted}`}>Pratinjau 58mm</p>
-        <div className="bg-white text-black rounded-lg p-3 font-mono text-[11px] leading-tight shadow-inner overflow-hidden">
+        <p className={`text-xs font-bold uppercase tracking-wider mb-3 ${muted}`}>Pratinjau {receiptConfig.paper} mm · atur isi di menu Struk</p>
+        <div className="bg-white text-black rounded-lg p-3 font-mono text-[11px] leading-tight shadow-inner overflow-x-auto">
           {preview.map((line, index) => (
             <div
               key={index}

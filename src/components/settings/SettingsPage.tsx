@@ -8,6 +8,7 @@ import PrinterSettings from "./PrinterSettings";
 import StaffSettings from "./StaffSettings";
 import SoftwareUpdate from "./SoftwareUpdate";
 import SecuritySettings from "./SecuritySettings";
+import ReceiptSettings from "./ReceiptSettings";
 
 interface SettingsPageProps {
   settingsTab: SettingsTab;
@@ -22,6 +23,7 @@ interface SettingsPageProps {
   darkMode: boolean;
   setDarkMode: Dispatch<SetStateAction<boolean>>;
 
+  storeName: string;
   storeLogo: string;
   setStoreLogo: Dispatch<SetStateAction<string>>;
 
@@ -43,6 +45,7 @@ export default function SettingsPage({
   darkMode,
   setDarkMode,
 
+  storeName,
   storeLogo,
   setStoreLogo,
 
@@ -70,6 +73,10 @@ export default function SettingsPage({
       )}
 
       {settingsTab === "printer" && <PrinterSettings darkMode={darkMode} />}
+
+      {settingsTab === "receipt" && (
+        <ReceiptSettings userId={user?.uid} storeName={storeName} storeLogo={storeLogo} showToast={showToast} />
+      )}
 
       {settingsTab === "staff" && <StaffSettings showToast={showToast} />}
 

@@ -1,125 +1,47 @@
+import { buildReceiptLines } from "./escpos";
+import { useReceiptConfig, type ReceiptConfig } from "./receiptConfig";
 import type { ReceiptData } from "./receiptTypes";
-import {
-  formatCurrency,
-  formatDateTime,
-  formatPaymentMethod,
-} from "./receiptUtils";
 
 interface ReceiptProps {
-  receipt: ReceiptData;
+  receipt: ReceiptData | null;
+  logoUrl?: string;
+  /** Override the saved settings (live preview in Pengaturan > Struk). */
+  config?: ReceiptConfig;
 }
 
-export default function Receipt({ receipt }: ReceiptProps) {
+/**
+ * On-screen / print-dialog receipt. Built from the same lines as the thermal
+ * printer, so what the cashier sees is exactly what gets printed.
+ */
+export default function Receipt({ receipt, logoUrl, config }: ReceiptProps) {
+  const saved = useReceiptConfig();
+  const settings = config ?? saved;
+  if (!receipt) return null;
+  const lines = buildReceiptLines(receipt, settings);
+  const chars = settings.paper === 80 ? 48 : 32;
+
   return (
-    <div className="receipt-print font-mono text-[11px] leading-[1.2] text-black">
-      {/* Header */}
-      <div className="text-center mb-4">
-        <h2 className="text-lg font-bold">{receipt.store.name}</h2>
-
-        {receipt.store.address && <p>{receipt.store.address}</p>}
-
-        {receipt.store.phone && <p>{receipt.store.phone}</p>}
-
-        {receipt.store.email && <p>{receipt.store.email}</p>}
-
-        {receipt.store.npwp && <p>NPWP : {receipt.store.npwp}</p>}
-      </div>
-
-      <div className="my-2 border-t border-dashed border-black" />
-
-      {/* Info */}
-      <div className="space-y-1 mb-4">
-        <div className="flex justify-between">
-          <span>Invoice</span>
-
-          <span>{receipt.invoiceNo}</span>
-        </div>
-
-        <div className="flex justify-between">
-          <span>Tanggal</span>
-
-          <span>{formatDateTime(receipt.transactionDate)}</span>
-        </div>
-
-        <div className="flex justify-between">
-          <span>Kasir</span>
-
-          <span>{receipt.cashier.name}</span>
-        </div>
-      </div>
-
-      <div className="my-2 border-t border-dashed border-black" />
-
-      {/* Items */}
-      <div className="mb-4">
-        {receipt.items.map((item) => (
-          <div key={item.id} className="mb-2">
-            <div>{item.name}</div>
-
-            <div className="flex justify-between">
-              <span>
-                {item.quantity} × {formatCurrency(item.unitPrice)}
-              </span>
-
-              <span>{formatCurrency(item.total)}</span>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Totals */}
-      <div className="border-t pt-3">
-        <div className="flex justify-between">
-          <span>Subtotal</span>
-
-          <span>{receipt.totals.subtotal}</span>
-        </div>
-
-        <div className="flex justify-between">
-          <span>Diskon</span>
-
-          <span>{receipt.totals.discount}</span>
-        </div>
-
-        <div className="flex justify-between">
-          <span>Pajak</span>
-
-          <span>{receipt.totals.tax}</span>
-        </div>
-
-        <div className="flex justify-between font-bold">
-          <span>Total</span>
-
-          <span>{formatCurrency(receipt.totals.total)}</span>
-        </div>
-      </div>
-
-      {/* Payment */}
-      <div className="mt-4 space-y-1">
-        <div className="flex justify-between">
-          <span>Metode</span>
-          <span>{formatPaymentMethod(receipt.payment.method)}</span>
-        </div>
-
-        <div className="flex justify-between">
-          <span>Dibayar</span>
-          <span>{formatCurrency(receipt.payment.paidAmount)}</span>
-        </div>
-
-        <div className="flex justify-between">
-          <span>Kembalian</span>
-          <span>{formatCurrency(receipt.payment.changeAmount)}</span>
-        </div>
-      </div>
-
-      {/* Footer */}
-      {receipt.footer && (
-        <div className="mt-6 text-center">
-          {receipt.footer.map((line, index) => (
-            <p key={index}>{line}</p>
-          ))}
-        </div>
+    <div
+      className="receipt-print mx-auto bg-white font-mono text-[11px] leading-[1.35] text-black"
+      style={{ width: `${chars}ch`, maxWidth: "100%" }}
+    >
+      {settings.showLogo && logoUrl && (
+        <img src={logoUrl} alt="" className="mx-auto mb-1 h-14 w-14 object-contain grayscale" />
       )}
+      {lines.map((line, index) => (
+        <div
+          key={index}
+          className="whitespace-pre"
+          style={{
+            textAlign: line.align ?? "left",
+            fontWeight: line.bold ? 700 : 400,
+            fontSize: line.double ? "15px" : undefined,
+            lineHeight: line.double ? 1.25 : undefined,
+          }}
+        >
+          {line.text || "\u00a0"}
+        </div>
+      ))}
     </div>
   );
 }

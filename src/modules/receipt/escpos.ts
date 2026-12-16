@@ -1,5 +1,6 @@
 import type { ReceiptData } from "./receiptTypes";
 import { formatPaymentMethod } from "./receiptUtils";
+import { getReceiptConfig, receiptColumns, type ReceiptConfig } from "./receiptConfig";
 
 /**
  * Receipt -> plain thermal lines -> ESC/POS bytes.
@@ -57,41 +58,69 @@ function row(left: string, right: string, width: number, bold = false): ReceiptL
   }));
 }
 
-export function buildReceiptLines(receipt: ReceiptData, width = COLUMNS_58MM): ReceiptLine[] {
+export function buildReceiptLines(
+  receipt: ReceiptData,
+  config: ReceiptConfig = getReceiptConfig(),
+  width = receiptColumns(config.paper)
+): ReceiptLine[] {
   const divider: ReceiptLine = { text: "-".repeat(width) };
+  const thick: ReceiptLine = { text: "=".repeat(width) };
   const lines: ReceiptLine[] = [];
   const center = (text?: string, extra: Partial<ReceiptLine> = {}) =>
     text && wrap(text, extra.double ? Math.floor(width / 2) : width).forEach((part) => lines.push({ text: part, align: "center", ...extra }));
+  const compact = config.layout === "compact";
+  const detailed = config.layout === "detailed";
 
-  center(receipt.store.name, { bold: true, double: true });
-  center(receipt.store.address);
-  center(receipt.store.phone);
-  center(receipt.store.email);
-  if (receipt.store.npwp) center(`NPWP ${receipt.store.npwp}`);
-  lines.push(divider);
+  // Header
+  // Double-size text fits half the columns; long names print bold at normal size
+  // instead of breaking in the middle of a word.
+  const title = toAscii(config.headerName.trim() || receipt.store.name);
+  const fitsDouble = title.split(/\s+/).every((word) => word.length <= Math.floor(width / 2));
+  center(title, { bold: true, double: !compact && fitsDouble });
+  center(config.address.trim() || receipt.store.address);
+  center(config.phone.trim() ? `Telp ${config.phone.trim()}` : receipt.store.phone);
+  center(config.headerNote.trim());
+  lines.push(detailed ? thick : divider);
 
+  // Transaction info
   const date = receipt.transactionDate;
   const pad = (n: number) => String(n).padStart(2, "0");
   const when = `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
-  lines.push(...row("No", receipt.invoiceNo, width));
-  lines.push(...row("Tanggal", when, width));
-  lines.push(...row("Kasir", receipt.cashier.name, width));
-  lines.push(divider);
+  const info: ReceiptLine[] = [];
+  if (config.showInvoice) info.push(...row("No", receipt.invoiceNo, width));
+  if (config.showDate) info.push(...row("Tanggal", when, width));
+  if (config.showCashier) info.push(...row("Kasir", receipt.cashier.name, width));
+  if (info.length) lines.push(...info, divider);
 
+  // Items
   for (const item of receipt.items) {
+    if (compact) {
+      lines.push(...row(`${item.quantity}x ${item.name}`, money(item.total), width));
+      continue;
+    }
     wrap(item.name, width).forEach((part) => lines.push({ text: part }));
     lines.push(...row(`  ${item.quantity} x ${money(item.unitPrice)}`, money(item.total), width));
   }
   lines.push(divider);
 
+  // Totals
+  const quantity = receipt.items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+  if (config.showItemCount || detailed) lines.push(...row(`${receipt.items.length} jenis, ${quantity} barang`, "", width));
+  if (config.showSubtotal || detailed || receipt.totals.discount)
+    lines.push(...row("Subtotal", money(receipt.totals.subtotal || receipt.totals.total + (receipt.totals.discount || 0)), width));
   if (receipt.totals.discount) lines.push(...row("Diskon", `-${money(receipt.totals.discount)}`, width));
   if (receipt.totals.tax) lines.push(...row("Pajak", money(receipt.totals.tax), width));
   lines.push(...row("TOTAL", money(receipt.totals.total), width, true));
-  lines.push(...row(formatPaymentMethod(receipt.payment.method), money(receipt.payment.paidAmount), width));
-  if (receipt.payment.changeAmount) lines.push(...row("Kembalian", money(receipt.payment.changeAmount), width));
-  lines.push(divider);
+  if (config.showPayment) {
+    lines.push(...row(formatPaymentMethod(receipt.payment.method), money(receipt.payment.paidAmount), width));
+    if (receipt.payment.changeAmount) lines.push(...row("Kembalian", money(receipt.payment.changeAmount), width));
+  }
+  if (detailed && receipt.totals.discount) center(`Anda hemat ${money(receipt.totals.discount)}`, { bold: true });
+  lines.push(detailed ? thick : divider);
 
-  (receipt.footer ?? []).filter(Boolean).forEach((line) => center(line));
+  // Footer
+  const footer = config.footer.map((line) => line.trim()).filter(Boolean);
+  (footer.length ? footer : (receipt.footer ?? []).filter(Boolean)).forEach((line) => center(line));
   return lines;
 }
 
@@ -126,9 +155,12 @@ export function testReceipt(storeName: string): ReceiptData {
     transactionDate: new Date(),
     store: { name: storeName || "IndoTech POS" },
     cashier: { name: "Tes Printer" },
-    items: [{ id: "1", name: "Contoh barang dengan nama yang cukup panjang", quantity: 2, unitPrice: 12500, total: 25000 }],
-    totals: { subtotal: 25000, discount: 0, tax: 0, total: 25000 },
-    payment: { method: "cash", paidAmount: 50000, changeAmount: 25000 },
-    footer: ["Printer siap digunakan", "IndoTech POS"],
+    items: [
+      { id: "1", name: "Contoh barang dengan nama yang cukup panjang", quantity: 2, unitPrice: 12500, total: 25000 },
+      { id: "2", name: "Air mineral 600ml", quantity: 3, unitPrice: 4000, total: 12000 },
+    ],
+    totals: { subtotal: 37000, discount: 2000, tax: 0, total: 35000 },
+    payment: { method: "cash", paidAmount: 50000, changeAmount: 15000 },
+    footer: ["Terima kasih telah berbelanja"],
   };
 }

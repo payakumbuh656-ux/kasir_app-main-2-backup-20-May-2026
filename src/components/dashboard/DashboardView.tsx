@@ -1,5 +1,5 @@
 import type { User } from "firebase/auth";
-import { BarChart3, DollarSign, TrendingUp } from "lucide-react";
+import { BarChart3, CalendarDays, DollarSign, TrendingUp } from "lucide-react";
 import type { Product } from "../../types/product";
 import CashDashboard from "./CashDashboard";
 import SalesChart, { type SalesPoint } from "./SalesChart";
@@ -48,19 +48,24 @@ export default function DashboardView({
 }: DashboardViewProps) {
   return (
     <div className="p-4 md:p-6 xl:p-8 overflow-y-auto flex-1">
-      <header className="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <p className="text-sm text-slate-500">
-          Ringkasan{" "}
-          <span className="font-semibold text-slate-700">
-            {ownerPeriod === "today"
-              ? new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
-              : ownerPeriod === "month"
-                ? new Date().toLocaleDateString("id-ID", { month: "long", year: "numeric" })
-                : `Tahun ${new Date().getFullYear()}`}
-          </span>
-        </p>
+      <header className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+            <CalendarDays size={18} />
+          </div>
+          <div>
+            <p className="text-xs font-medium text-slate-500">Periode laporan</p>
+            <p className="font-bold text-slate-900">
+              {ownerPeriod === "today"
+                ? new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+                : ownerPeriod === "month"
+                  ? new Date().toLocaleDateString("id-ID", { month: "long", year: "numeric" })
+                  : `Tahun ${new Date().getFullYear()}`}
+            </p>
+          </div>
+        </div>
 
-        <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
+        <div className="inline-flex rounded-xl bg-slate-100 p-1">
           {[
             { value: "today", label: "Hari Ini" },
             { value: "month", label: "Bulan Ini" },
@@ -71,7 +76,7 @@ export default function DashboardView({
               type="button"
               onClick={() => setOwnerPeriod(option.value)}
               className={`rounded-lg px-4 py-1.5 text-sm font-semibold transition-colors ${
-                ownerPeriod === option.value ? "bg-indigo-600 text-white" : "text-slate-500 hover:text-slate-900"
+                ownerPeriod === option.value ? "bg-white text-indigo-700 shadow-sm" : "text-slate-500 hover:text-slate-900"
               }`}
             >
               {option.label}

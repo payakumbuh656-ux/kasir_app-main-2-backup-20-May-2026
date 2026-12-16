@@ -1,3 +1,4 @@
+import { getReceiptConfig } from "../receiptConfig";
 import { registerPlugin } from "@capacitor/core";
 import { toBase64, type ReceiptLine } from "../escpos";
 
@@ -75,7 +76,7 @@ export async function printAndroid(address: string | undefined, bytes: Uint8Arra
 const escapeHtml = (text: string) =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-export function receiptHtml(lines: ReceiptLine[]): string {
+export function receiptHtml(lines: ReceiptLine[], paper: 58 | 80 = getReceiptConfig().paper): string {
   const body = lines
     .map((line) => {
       const style = [
@@ -87,8 +88,8 @@ export function receiptHtml(lines: ReceiptLine[]): string {
     })
     .join("");
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
-@page{size:58mm auto;margin:0}html,body{margin:0;padding:0}
-body{width:48mm;padding:0 2mm;font:11px/1.25 "Courier New",monospace;white-space:pre;color:#000}
+@page{size:${paper}mm auto;margin:0}html,body{margin:0;padding:0}
+body{width:${paper === 80 ? 72 : 48}mm;padding:0 2mm;font:11px/1.25 "Courier New",monospace;white-space:pre;color:#000}
 </style></head><body>${body}<div style="height:12mm"></div></body></html>`;
 }
 

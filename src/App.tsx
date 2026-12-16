@@ -12,6 +12,7 @@ import UnitCombobox from "./components/UnitCombobox";
 import ProductImagePanel from "./components/ProductImagePanel";
 import PageContainer from "./components/PageContainer";
 import Receipt from "./modules/receipt/Receipt";
+import { getReceiptConfig, setReceiptConfig } from "./modules/receipt/receiptConfig";
 import HistoryToolbar from "./components/history/HistoryToolbar";
 import CashDashboard from "./components/dashboard/CashDashboard";
 import HistorySummary from "./components/history/HistorySummary";
@@ -104,6 +105,7 @@ import {
   getDocs,
   Timestamp,
   increment,
+  writeBatch,
   doc,
   deleteDoc,
   query,
@@ -637,8 +639,12 @@ export default function App() {
           const data = latestSnap.data();
 
           setStoreName(data.storeName || "");
+          try {
+            localStorage.setItem("indotech_store_name", data.storeName || "");
+          } catch {}
           setSetupStoreName(data.storeName || "");
           setStoreLogo(data.storeLogo || "");
+          if (data.receiptConfig) setReceiptConfig(data.receiptConfig);
           setRole(data.role || "owner");
 
           setShowOwnerMode(data.role === "owner");
@@ -1414,49 +1420,42 @@ export default function App() {
     };
 
     try {
-      // Save Transaction to Firestore
-      await setDoc(doc(db, "users", user.uid, "transactions", transactionId), newTransaction);
-
-      // Update Stocks in Firestore
-      await Promise.all(
-        cart.map(async (item) => {
-          const product = products.find((p) => p.id === item.id);
-
-          if (product) {
-            const updatedStock = product.stock - item.quantity;
-
-            // Atomic decrement: correct even if two cashiers sell the same item at once.
-            await setDoc(
-              doc(db, "users", user.uid, "products", product.id),
-              withSync({ stock: increment(-item.quantity) }),
-              { merge: true }
-            );
-
-            try {
-              await createStockMovement({
-                userId: user.uid,
-
-                productId: product.id,
-
-                productName: product.name,
-
-                type: "SALE",
-
-                qty: item.quantity,
-
-                previousStock: product.stock,
-                currentStock: updatedStock,
-
-                note: `Penjualan #${transactionId}`,
-
-                createdBy: getCurrentActor(),
-              });
-            } catch (err) {
-              console.error("SALE MOVEMENT ERROR", err);
-            }
-          }
-        })
-      );
+      // One atomic batch: sale + stock decrements + stock movements.
+      // Firestore applies it to the device cache at once, so the sale finishes
+      // instantly even offline; it is sent to the server when the connection is back.
+      const batch = writeBatch(db);
+      const actor = getCurrentActor();
+      batch.set(doc(db, "users", user.uid, "transactions", transactionId), newTransaction);
+      cart.forEach((item) => {
+        const product = products.find((p) => p.id === item.id);
+        if (!product) return;
+        // Atomic decrement: correct even if two cashiers sell the same item at once.
+        batch.set(
+          doc(db, "users", user.uid, "products", product.id),
+          withSync({ stock: increment(-item.quantity) }),
+          { merge: true }
+        );
+        batch.set(doc(collection(db, "users", user.uid, "movements")), {
+          productId: product.id,
+          productName: product.name,
+          type: "SALE",
+          qty: item.quantity,
+          unit: product.unit ?? null,
+          previousStock: product.stock,
+          currentStock: product.stock - item.quantity,
+          supplier: "",
+          invoice: "",
+          reason: "",
+          note: `Penjualan #${transactionId}`,
+          changes: null,
+          createdBy: actor,
+          createdAt: new Date(),
+        });
+      });
+      batch.commit().catch((error) => {
+        console.error("CHECKOUT SYNC ERROR:", error);
+        showToast("Transaksi tersimpan di perangkat, tapi gagal dikirim ke server. Hubungi admin.");
+      });
 
       setLastTransaction(newTransaction);
       setCart([]);
@@ -1760,6 +1759,30 @@ export default function App() {
         .slice(0, 5),
     [products]
   );
+
+  // Real connection state for the sidebar badge (sales still work offline).
+  const [isOnline, setIsOnline] = useState(() => navigator.onLine);
+  useEffect(() => {
+    const update = () => setIsOnline(navigator.onLine);
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
+
+  // Cetak otomatis (Pengaturan > Struk): print once when a new sale's receipt opens.
+  const autoPrintedRef = useRef<string | null>(null);
+  const printReceiptRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    if (!isReceiptModalOpen || !lastTransaction || !getReceiptConfig().autoPrint) return;
+    if (autoPrintedRef.current === lastTransaction.id) return;
+    autoPrintedRef.current = lastTransaction.id;
+    const timer = window.setTimeout(() => printReceiptRef.current(), 300);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isReceiptModalOpen, lastTransaction]);
 
   if (loadingStore) {
     return (
@@ -2162,7 +2185,7 @@ export default function App() {
     ? formatReceipt(
         lastTransaction,
         {
-          name: storeName,
+          name: storeName || "IndoTech POS",
         },
         {
           id: lastTransaction.createdBy?.actorId ?? "",
@@ -2171,6 +2194,7 @@ export default function App() {
       )
     : null;
 
+  printReceiptRef.current = () => handlePrintReceipt();
   const handlePrintReceipt = async () => {
     try {
       await PrinterService.print(receiptData);
@@ -2194,7 +2218,7 @@ export default function App() {
         view={view}
         onNavigate={(next) => setView(next)}
         onLogout={handleLogout}
-        online={!!user}
+        online={!!user && isOnline}
         actorName={getCurrentMode(user?.uid ?? "") === "OPERATOR" ? (getCurrentStaff(user?.uid ?? "")?.name ?? "Operator") : "OWNER"}
         isOwner={getCurrentMode(user?.uid ?? "") === "OWNER"}
         darkMode={darkMode}
@@ -3300,6 +3324,7 @@ export default function App() {
               role={role}
               darkMode={darkMode}
               setDarkMode={setDarkMode}
+              storeName={storeName}
               storeLogo={storeLogo}
               setStoreLogo={setStoreLogo}
               handleSaveStore={handleSaveStore}
@@ -3605,7 +3630,7 @@ export default function App() {
             </div>
 
             <div className="receipt-container flex-1 overflow-y-auto px-6 py-6">
-              <Receipt receipt={receiptData} />
+              <Receipt receipt={receiptData} logoUrl={storeLogo} />
             </div>
 
             <div className="border-t p-6 flex gap-3">

@@ -137,8 +137,7 @@ def build(prefix, mapper, paper_safe):
             value = tw(fam, shade)  # keep state colors winning over our base overrides
         value = alpha(value, a)
         sel = selector(prefix, t, variants, prop)
-        if paper_safe and not variants and "::" not in sel and ">" not in sel:
-            sel += ":not(.theme-paper, .theme-paper *)"
+        # (receipt paper is restored by one cheap rule in theme.css instead of :not() on every rule)
         out.append(f"{sel}{{{decl(prop, value)}}}")
     return out
 

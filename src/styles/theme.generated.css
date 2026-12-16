@@ -71,79 +71,79 @@ html .placeholder\:text-slate-400::placeholder{color:#7c879b}
 }
 @media screen {
 @layer utilities {
-html.theme-night .bg-amber-100:not(.theme-paper, .theme-paper *){background-color:color-mix(in oklab, var(--color-amber-500) 20%, transparent)}
-html.theme-night .bg-amber-100\/10:not(.theme-paper, .theme-paper *){background-color:color-mix(in oklab, color-mix(in oklab, var(--color-amber-500) 20%, transparent) 10%, transparent)}
-html.theme-night .bg-amber-50:not(.theme-paper, .theme-paper *){background-color:color-mix(in oklab, var(--color-amber-500) 13%, transparent)}
-html.theme-night .bg-blue-100:not(.theme-paper, .theme-paper *){background-color:color-mix(in oklab, var(--color-blue-500) 20%, transparent)}
-html.theme-night .bg-blue-50:not(.theme-paper, .theme-paper *){background-color:color-mix(in oklab, var(--color-blue-500) 13%, transparent)}
-html.theme-night .bg-emerald-100:not(.theme-paper, .theme-paper *){background-color:color-mix(in oklab, var(--color-emerald-500) 20%, transparent)}
-html.theme-night .bg-emerald-50:not(.theme-paper, .theme-paper *){background-color:color-mix(in oklab, var(--color-emerald-500) 13%, transparent)}
-html.theme-night .bg-emerald-50\/60:not(.theme-paper, .theme-paper *){background-color:color-mix(in oklab, color-mix(in oklab, var(--color-emerald-500) 13%, transparent) 60%, transparent)}
-html.theme-night .bg-gray-200:not(.theme-paper, .theme-paper *){background-color:#283046}
-html.theme-night .bg-green-100:not(.theme-paper, .theme-paper *){background-color:color-mix(in oklab, var(--color-green-500) 20%, transparent)}
-html.theme-night .bg-green-50:not(.theme-paper, .theme-paper *){background-color:color-mix(in oklab, var(--color-green-500) 13%, transparent)}
-html.theme-night .bg-indigo-100:not(.theme-paper, .theme-paper *){background-color:color-mix(in oklab, var(--color-indigo-500) 20%, transparent)}
-html.theme-night .bg-indigo-50:not(.theme-paper, .theme-paper *){background-color:color-mix(in oklab, var(--color-indigo-500) 13%, transparent)}
-html.theme-night .bg-indigo-50\/60:not(.theme-paper, .theme-paper *){background-color:color-mix(in oklab, color-mix(in oklab, var(--color-indigo-500) 13%, transparent) 60%, transparent)}
-html.theme-night .bg-indigo-50\/80:not(.theme-paper, .theme-paper *){background-color:color-mix(in oklab, color-mix(in oklab, var(--color-indigo-500) 13%, transparent) 80%, transparent)}
-html.theme-night .bg-orange-100:not(.theme-paper, .theme-paper *){background-color:color-mix(in oklab, var(--color-orange-500) 20%, transparent)}
-html.theme-night .bg-orange-50:not(.theme-paper, .theme-paper *){background-color:color-mix(in oklab, var(--color-orange-500) 13%, transparent)}
-html.theme-night .bg-red-100:not(.theme-paper, .theme-paper *){background-color:color-mix(in oklab, var(--color-red-500) 20%, transparent)}
-html.theme-night .bg-red-50:not(.theme-paper, .theme-paper *){background-color:color-mix(in oklab, var(--color-red-500) 13%, transparent)}
-html.theme-night .bg-red-50\/60:not(.theme-paper, .theme-paper *){background-color:color-mix(in oklab, color-mix(in oklab, var(--color-red-500) 13%, transparent) 60%, transparent)}
-html.theme-night .bg-rose-50:not(.theme-paper, .theme-paper *){background-color:color-mix(in oklab, var(--color-rose-500) 13%, transparent)}
-html.theme-night .bg-slate-100:not(.theme-paper, .theme-paper *){background-color:#1f2537}
-html.theme-night .bg-slate-200:not(.theme-paper, .theme-paper *){background-color:#283046}
-html.theme-night .bg-slate-200\/60:not(.theme-paper, .theme-paper *){background-color:color-mix(in oklab, #283046 60%, transparent)}
-html.theme-night .bg-slate-300:not(.theme-paper, .theme-paper *){background-color:#353e57}
-html.theme-night .bg-slate-50:not(.theme-paper, .theme-paper *){background-color:#191f2f}
-html.theme-night .bg-slate-50\/70:not(.theme-paper, .theme-paper *){background-color:color-mix(in oklab, #191f2f 70%, transparent)}
-html.theme-night .bg-slate-50\/95:not(.theme-paper, .theme-paper *){background-color:color-mix(in oklab, #191f2f 95%, transparent)}
-html.theme-night .bg-white:not(.theme-paper, .theme-paper *){background-color:#151a28}
-html.theme-night .border-amber-100:not(.theme-paper, .theme-paper *){border-color:color-mix(in oklab, var(--color-amber-500) 32%, transparent)}
-html.theme-night .border-amber-200\/30:not(.theme-paper, .theme-paper *){border-color:color-mix(in oklab, color-mix(in oklab, var(--color-amber-500) 32%, transparent) 30%, transparent)}
-html.theme-night .border-blue-100:not(.theme-paper, .theme-paper *){border-color:color-mix(in oklab, var(--color-blue-500) 32%, transparent)}
-html.theme-night .border-emerald-100:not(.theme-paper, .theme-paper *){border-color:color-mix(in oklab, var(--color-emerald-500) 32%, transparent)}
-html.theme-night .border-green-100:not(.theme-paper, .theme-paper *){border-color:color-mix(in oklab, var(--color-green-500) 32%, transparent)}
-html.theme-night .border-indigo-100:not(.theme-paper, .theme-paper *){border-color:color-mix(in oklab, var(--color-indigo-500) 32%, transparent)}
-html.theme-night .border-indigo-200:not(.theme-paper, .theme-paper *){border-color:color-mix(in oklab, var(--color-indigo-500) 32%, transparent)}
-html.theme-night .border-indigo-300:not(.theme-paper, .theme-paper *){border-color:color-mix(in oklab, var(--color-indigo-500) 50%, transparent)}
-html.theme-night .border-red-100:not(.theme-paper, .theme-paper *){border-color:color-mix(in oklab, var(--color-red-500) 32%, transparent)}
-html.theme-night .border-red-200:not(.theme-paper, .theme-paper *){border-color:color-mix(in oklab, var(--color-red-500) 32%, transparent)}
-html.theme-night .border-slate-100:not(.theme-paper, .theme-paper *){border-color:#242b3e}
-html.theme-night .border-slate-200:not(.theme-paper, .theme-paper *){border-color:#2d3549}
-html.theme-night .border-slate-200\/60:not(.theme-paper, .theme-paper *){border-color:color-mix(in oklab, #2d3549 60%, transparent)}
-html.theme-night .border-slate-200\/70:not(.theme-paper, .theme-paper *){border-color:color-mix(in oklab, #2d3549 70%, transparent)}
-html.theme-night .border-slate-200\/80:not(.theme-paper, .theme-paper *){border-color:color-mix(in oklab, #2d3549 80%, transparent)}
-html.theme-night .border-slate-300:not(.theme-paper, .theme-paper *){border-color:#3b4459}
-html.theme-night .border-violet-300:not(.theme-paper, .theme-paper *){border-color:color-mix(in oklab, var(--color-violet-500) 50%, transparent)}
-html.theme-night .border-white\/80:not(.theme-paper, .theme-paper *){border-color:#252c40}
+html.theme-night .bg-amber-100{background-color:color-mix(in oklab, var(--color-amber-500) 20%, transparent)}
+html.theme-night .bg-amber-100\/10{background-color:color-mix(in oklab, color-mix(in oklab, var(--color-amber-500) 20%, transparent) 10%, transparent)}
+html.theme-night .bg-amber-50{background-color:color-mix(in oklab, var(--color-amber-500) 13%, transparent)}
+html.theme-night .bg-blue-100{background-color:color-mix(in oklab, var(--color-blue-500) 20%, transparent)}
+html.theme-night .bg-blue-50{background-color:color-mix(in oklab, var(--color-blue-500) 13%, transparent)}
+html.theme-night .bg-emerald-100{background-color:color-mix(in oklab, var(--color-emerald-500) 20%, transparent)}
+html.theme-night .bg-emerald-50{background-color:color-mix(in oklab, var(--color-emerald-500) 13%, transparent)}
+html.theme-night .bg-emerald-50\/60{background-color:color-mix(in oklab, color-mix(in oklab, var(--color-emerald-500) 13%, transparent) 60%, transparent)}
+html.theme-night .bg-gray-200{background-color:#283046}
+html.theme-night .bg-green-100{background-color:color-mix(in oklab, var(--color-green-500) 20%, transparent)}
+html.theme-night .bg-green-50{background-color:color-mix(in oklab, var(--color-green-500) 13%, transparent)}
+html.theme-night .bg-indigo-100{background-color:color-mix(in oklab, var(--color-indigo-500) 20%, transparent)}
+html.theme-night .bg-indigo-50{background-color:color-mix(in oklab, var(--color-indigo-500) 13%, transparent)}
+html.theme-night .bg-indigo-50\/60{background-color:color-mix(in oklab, color-mix(in oklab, var(--color-indigo-500) 13%, transparent) 60%, transparent)}
+html.theme-night .bg-indigo-50\/80{background-color:color-mix(in oklab, color-mix(in oklab, var(--color-indigo-500) 13%, transparent) 80%, transparent)}
+html.theme-night .bg-orange-100{background-color:color-mix(in oklab, var(--color-orange-500) 20%, transparent)}
+html.theme-night .bg-orange-50{background-color:color-mix(in oklab, var(--color-orange-500) 13%, transparent)}
+html.theme-night .bg-red-100{background-color:color-mix(in oklab, var(--color-red-500) 20%, transparent)}
+html.theme-night .bg-red-50{background-color:color-mix(in oklab, var(--color-red-500) 13%, transparent)}
+html.theme-night .bg-red-50\/60{background-color:color-mix(in oklab, color-mix(in oklab, var(--color-red-500) 13%, transparent) 60%, transparent)}
+html.theme-night .bg-rose-50{background-color:color-mix(in oklab, var(--color-rose-500) 13%, transparent)}
+html.theme-night .bg-slate-100{background-color:#1f2537}
+html.theme-night .bg-slate-200{background-color:#283046}
+html.theme-night .bg-slate-200\/60{background-color:color-mix(in oklab, #283046 60%, transparent)}
+html.theme-night .bg-slate-300{background-color:#353e57}
+html.theme-night .bg-slate-50{background-color:#191f2f}
+html.theme-night .bg-slate-50\/70{background-color:color-mix(in oklab, #191f2f 70%, transparent)}
+html.theme-night .bg-slate-50\/95{background-color:color-mix(in oklab, #191f2f 95%, transparent)}
+html.theme-night .bg-white{background-color:#151a28}
+html.theme-night .border-amber-100{border-color:color-mix(in oklab, var(--color-amber-500) 32%, transparent)}
+html.theme-night .border-amber-200\/30{border-color:color-mix(in oklab, color-mix(in oklab, var(--color-amber-500) 32%, transparent) 30%, transparent)}
+html.theme-night .border-blue-100{border-color:color-mix(in oklab, var(--color-blue-500) 32%, transparent)}
+html.theme-night .border-emerald-100{border-color:color-mix(in oklab, var(--color-emerald-500) 32%, transparent)}
+html.theme-night .border-green-100{border-color:color-mix(in oklab, var(--color-green-500) 32%, transparent)}
+html.theme-night .border-indigo-100{border-color:color-mix(in oklab, var(--color-indigo-500) 32%, transparent)}
+html.theme-night .border-indigo-200{border-color:color-mix(in oklab, var(--color-indigo-500) 32%, transparent)}
+html.theme-night .border-indigo-300{border-color:color-mix(in oklab, var(--color-indigo-500) 50%, transparent)}
+html.theme-night .border-red-100{border-color:color-mix(in oklab, var(--color-red-500) 32%, transparent)}
+html.theme-night .border-red-200{border-color:color-mix(in oklab, var(--color-red-500) 32%, transparent)}
+html.theme-night .border-slate-100{border-color:#242b3e}
+html.theme-night .border-slate-200{border-color:#2d3549}
+html.theme-night .border-slate-200\/60{border-color:color-mix(in oklab, #2d3549 60%, transparent)}
+html.theme-night .border-slate-200\/70{border-color:color-mix(in oklab, #2d3549 70%, transparent)}
+html.theme-night .border-slate-200\/80{border-color:color-mix(in oklab, #2d3549 80%, transparent)}
+html.theme-night .border-slate-300{border-color:#3b4459}
+html.theme-night .border-violet-300{border-color:color-mix(in oklab, var(--color-violet-500) 50%, transparent)}
+html.theme-night .border-white\/80{border-color:#252c40}
 html.theme-night .divide-slate-100 > :not(:last-child){border-color:#242b3e}
-html.theme-night .ring-indigo-100:not(.theme-paper, .theme-paper *){--tw-ring-color:color-mix(in oklab, var(--color-indigo-500) 32%, transparent)}
-html.theme-night .ring-indigo-200:not(.theme-paper, .theme-paper *){--tw-ring-color:color-mix(in oklab, var(--color-indigo-500) 32%, transparent)}
-html.theme-night .ring-indigo-300:not(.theme-paper, .theme-paper *){--tw-ring-color:color-mix(in oklab, var(--color-indigo-500) 50%, transparent)}
-html.theme-night .text-amber-600:not(.theme-paper, .theme-paper *){color:var(--color-amber-400)}
-html.theme-night .text-amber-700:not(.theme-paper, .theme-paper *){color:var(--color-amber-300)}
-html.theme-night .text-blue-600:not(.theme-paper, .theme-paper *){color:var(--color-blue-400)}
-html.theme-night .text-blue-700:not(.theme-paper, .theme-paper *){color:var(--color-blue-300)}
-html.theme-night .text-emerald-600:not(.theme-paper, .theme-paper *){color:var(--color-emerald-400)}
-html.theme-night .text-emerald-700:not(.theme-paper, .theme-paper *){color:var(--color-emerald-300)}
-html.theme-night .text-green-600:not(.theme-paper, .theme-paper *){color:var(--color-green-400)}
-html.theme-night .text-green-700:not(.theme-paper, .theme-paper *){color:var(--color-green-300)}
-html.theme-night .text-indigo-600:not(.theme-paper, .theme-paper *){color:var(--color-indigo-400)}
-html.theme-night .text-indigo-700:not(.theme-paper, .theme-paper *){color:var(--color-indigo-300)}
-html.theme-night .text-indigo-900:not(.theme-paper, .theme-paper *){color:var(--color-indigo-300)}
-html.theme-night .text-orange-600:not(.theme-paper, .theme-paper *){color:var(--color-orange-400)}
-html.theme-night .text-red-600:not(.theme-paper, .theme-paper *){color:var(--color-red-400)}
-html.theme-night .text-red-700:not(.theme-paper, .theme-paper *){color:var(--color-red-300)}
-html.theme-night .text-rose-700:not(.theme-paper, .theme-paper *){color:var(--color-rose-300)}
-html.theme-night .text-slate-400:not(.theme-paper, .theme-paper *){color:#7f889e}
-html.theme-night .text-slate-500:not(.theme-paper, .theme-paper *){color:#959eb2}
-html.theme-night .text-slate-600:not(.theme-paper, .theme-paper *){color:#b0b8c9}
-html.theme-night .text-slate-700:not(.theme-paper, .theme-paper *){color:#ccd2df}
-html.theme-night .text-slate-800:not(.theme-paper, .theme-paper *){color:#e3e7f0}
-html.theme-night .text-slate-900:not(.theme-paper, .theme-paper *){color:#f2f4fa}
-html.theme-night .text-violet-600:not(.theme-paper, .theme-paper *){color:var(--color-violet-400)}
+html.theme-night .ring-indigo-100{--tw-ring-color:color-mix(in oklab, var(--color-indigo-500) 32%, transparent)}
+html.theme-night .ring-indigo-200{--tw-ring-color:color-mix(in oklab, var(--color-indigo-500) 32%, transparent)}
+html.theme-night .ring-indigo-300{--tw-ring-color:color-mix(in oklab, var(--color-indigo-500) 50%, transparent)}
+html.theme-night .text-amber-600{color:var(--color-amber-400)}
+html.theme-night .text-amber-700{color:var(--color-amber-300)}
+html.theme-night .text-blue-600{color:var(--color-blue-400)}
+html.theme-night .text-blue-700{color:var(--color-blue-300)}
+html.theme-night .text-emerald-600{color:var(--color-emerald-400)}
+html.theme-night .text-emerald-700{color:var(--color-emerald-300)}
+html.theme-night .text-green-600{color:var(--color-green-400)}
+html.theme-night .text-green-700{color:var(--color-green-300)}
+html.theme-night .text-indigo-600{color:var(--color-indigo-400)}
+html.theme-night .text-indigo-700{color:var(--color-indigo-300)}
+html.theme-night .text-indigo-900{color:var(--color-indigo-300)}
+html.theme-night .text-orange-600{color:var(--color-orange-400)}
+html.theme-night .text-red-600{color:var(--color-red-400)}
+html.theme-night .text-red-700{color:var(--color-red-300)}
+html.theme-night .text-rose-700{color:var(--color-rose-300)}
+html.theme-night .text-slate-400{color:#7f889e}
+html.theme-night .text-slate-500{color:#959eb2}
+html.theme-night .text-slate-600{color:#b0b8c9}
+html.theme-night .text-slate-700{color:#ccd2df}
+html.theme-night .text-slate-800{color:#e3e7f0}
+html.theme-night .text-slate-900{color:#f2f4fa}
+html.theme-night .text-violet-600{color:var(--color-violet-400)}
 html.theme-night .focus-visible\:ring-indigo-500:focus-visible{--tw-ring-color:var(--color-indigo-500)}
 html.theme-night .focus-visible\:ring-red-500:focus-visible{--tw-ring-color:var(--color-red-500)}
 html.theme-night .focus-visible\:ring-white:focus-visible{--tw-ring-color:var(--color-white)}

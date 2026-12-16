@@ -22,7 +22,7 @@ export default function Receipt({ receipt, logoUrl, config }: ReceiptProps) {
 
   return (
     <div
-      className="receipt-print mx-auto bg-white font-mono text-[11px] leading-[1.35] text-black"
+      className="receipt-print theme-paper mx-auto bg-white font-mono text-[11px] leading-[1.35] text-black"
       style={{ width: `${chars}ch`, maxWidth: "100%" }}
     >
       {settings.showLogo && logoUrl && (

@@ -1,3 +1,4 @@
+import { setTheme, useTheme } from "../../lib/theme";
 import { useEffect, useState, type ComponentType } from "react";
 import {
   ChevronsLeft,
@@ -5,6 +6,8 @@ import {
   History,
   LayoutDashboard,
   LogOut,
+  Moon,
+  Sun,
   Package,
   PieChart,
   Settings,
@@ -50,6 +53,7 @@ export default function AppSidebar({
   allowed,
   darkMode,
 }: AppSidebarProps) {
+  const theme = useTheme();
   const [expanded, setExpanded] = useState(initialExpanded);
   const items = ITEMS.filter((item) => allowed[item.view]);
 
@@ -121,6 +125,16 @@ export default function AppSidebar({
               </div>
             )}
           </div>
+
+          <button
+            type="button"
+            onClick={() => setTheme(theme === "night" ? "day" : "night")}
+            title={expanded ? undefined : theme === "night" ? "Mode terang" : "Mode gelap"}
+            className={`w-full flex items-center gap-3 rounded-xl text-sm font-semibold transition-colors ${row} ${idle}`}
+          >
+            {theme === "night" ? <Sun size={20} /> : <Moon size={20} />}
+            {expanded && <span>{theme === "night" ? "Mode terang" : "Mode gelap"}</span>}
+          </button>
 
           <button
             type="button"

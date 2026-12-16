@@ -1,0 +1,52 @@
+/* Hand-written theme parts: shared ui-* utilities, page background, charts.
+ * Colour class overrides live in theme.generated.css (scripts/gen-theme.py). */
+@import "./theme.generated.css";
+
+/* ---------- Light: clearer edges on bright / Windows monitors ---------- */
+@layer utilities {
+  html .ui-app-bg { background: #eef0f5; }
+  html .ui-panel { border-color: #e0e4eb; }
+  html .ui-card { border-color: #d8dde6; }
+  html .ui-input, html .ui-chip { border-color: #d2d8e2; }
+  html .ui-input:focus { border-color: var(--color-indigo-500); }
+  html .ui-chip:hover { border-color: var(--color-indigo-300); }
+  html .ui-chip-active, html .ui-chip-active:hover { border-color: var(--color-indigo-600); }
+  html .ui-btn-outline { border-color: #c7cbf5; }
+}
+
+/* ---------- Night ("Midnight"): deep navy surfaces, indigo glow ---------- */
+@media screen {
+  html.theme-night { color-scheme: dark; background: #0c0f18; }
+  html.theme-night body { background: #0c0f18; color: #e3e7f0; }
+  @layer utilities {
+    html.theme-night .ui-app-bg {
+      background:
+        radial-gradient(1200px 600px at 85% -10%, rgba(99, 102, 241, 0.10), transparent 60%),
+        radial-gradient(900px 500px at -10% 110%, rgba(139, 92, 246, 0.07), transparent 60%),
+        #0c0f18;
+    }
+    html.theme-night .ui-panel { background: #121726; border-color: #222a3d; box-shadow: 0 1px 0 rgba(255,255,255,0.03) inset, 0 8px 24px rgba(0,0,0,0.25); }
+    html.theme-night .ui-card { background: #151a28; border-color: #262e42; box-shadow: 0 1px 0 rgba(255,255,255,0.03) inset; }
+    html.theme-night .ui-input { background: #0f1320; border-color: #2b3348; color: #f2f4fa; }
+    html.theme-night .ui-input::placeholder { color: #6f7890; }
+    html.theme-night .ui-input:focus { border-color: var(--color-indigo-400); }
+    html.theme-night .ui-label { color: #c3cad8; }
+    html.theme-night .ui-btn-outline { background: transparent; border-color: rgba(129, 140, 248, 0.4); color: var(--color-indigo-300); }
+    html.theme-night .ui-btn-outline:hover { background: rgba(99, 102, 241, 0.12); }
+    html.theme-night .ui-btn-soft { background: #1f2537; color: #ccd2df; }
+    html.theme-night .ui-btn-soft:hover { background: #283046; }
+    html.theme-night .ui-chip { background: #151a28; border-color: #2b3348; color: #b0b8c9; }
+    html.theme-night .ui-chip:hover { border-color: rgba(129, 140, 248, 0.5); color: var(--color-indigo-300); }
+    html.theme-night .ui-chip-active, html.theme-night .ui-chip-active:hover { background: var(--color-indigo-600); border-color: var(--color-indigo-500); color: #fff; box-shadow: 0 6px 18px rgba(79, 70, 229, 0.35); }
+    html.theme-night .shadow-soft { box-shadow: 0 1px 0 rgba(255,255,255,0.03) inset, 0 4px 14px rgba(0,0,0,0.25); }
+    html.theme-night select option { background: #151a28; color: #e3e7f0; }
+    html.theme-night ::-webkit-scrollbar-thumb { background: #2d3549; }
+  }
+  /* Charts */
+  html.theme-night .recharts-cartesian-grid line { stroke: #222a3d; }
+  html.theme-night .recharts-bar-background-rectangle,
+  html.theme-night .recharts-bar-background-rectangle path { fill: #1a2032; }
+  html.theme-night .chart-tick-main { fill: #ccd2df; }
+  html.theme-night .chart-tick-sub { fill: #7f889e; }
+  html.theme-night .recharts-tooltip-wrapper .recharts-default-tooltip { background: #151a28 !important; border-color: #2b3348 !important; color: #e3e7f0; }
+}

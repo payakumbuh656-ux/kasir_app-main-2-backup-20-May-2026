@@ -19,10 +19,10 @@ function DayTick({ x, y, payload, data }: any) {
   const point = (data as SalesPoint[])[payload.index];
   return (
     <g transform={`translate(${x},${y})`}>
-      <text dy={14} textAnchor="middle" fill="#334155" fontSize={12} fontWeight={600}>
+      <text dy={14} textAnchor="middle" className="chart-tick-main" fill="#334155" fontSize={12} fontWeight={600}>
         {payload.value}
       </text>
-      <text dy={30} textAnchor="middle" fill="#94a3b8" fontSize={11}>
+      <text dy={30} textAnchor="middle" className="chart-tick-sub" fill="#94a3b8" fontSize={11}>
         {point ? `${point.trx} trx` : ""}
       </text>
     </g>

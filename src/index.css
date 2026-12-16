@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@fontsource-variable/plus-jakarta-sans";
+@import "./styles/theme.css";
 
 /* ================= IndoTech POS design system =================
  * V1 colors (indigo/violet), cleaner and more professional look.

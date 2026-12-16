@@ -22,6 +22,7 @@ import { formatReceipt } from "./modules/receipt/receiptFormatter";
 import { PrinterService } from "./modules/receipt/printer/PrinterService";
 import LoginScreen from "./components/auth/LoginScreen";
 import { deleteProductWithTombstone, subscribeProducts, withSync } from "./modules/products/productSync";
+import { deleteTransactionsWithTombstone, subscribeTransactions } from "./modules/transactions/transactionSync";
 import UpdateBanner from "./components/layout/UpdateBanner";
 import ProductExcelMenu from "./components/excel/ProductExcelMenu";
 import PosProductGrid from "./components/pos/PosProductGrid";
@@ -105,6 +106,7 @@ import {
   getDocs,
   Timestamp,
   increment,
+  serverTimestamp,
   writeBatch,
   doc,
   deleteDoc,
@@ -773,11 +775,8 @@ export default function App() {
 
   useEffect(() => {
     if (!user) return;
-    return onSnapshot(
-      query(collection(db, "users", user.uid, "transactions"), where("date", ">=", transactionsFrom), orderBy("date", "desc")),
-      (snapshot) => setWindowTransactions(snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }))),
-      (error) => handleFirestoreError(error)
-    );
+    // Reads the device copy first; the server only for new/changed/deleted sales.
+    return subscribeTransactions(user.uid, transactionsFrom, setWindowTransactions, (error) => handleFirestoreError(error));
   }, [user, transactionsFrom]);
 
   useEffect(() => {
@@ -1061,7 +1060,7 @@ export default function App() {
     setHistoryDeleteBusy(true);
     setHistoryDeleteError("");
     try {
-      await deleteDoc(doc(db, "users", target.ownerUid, "transactions", target.id));
+      await deleteTransactionsWithTombstone(target.ownerUid, [target.id]);
       if (auth.currentUser?.uid !== target.ownerUid) return;
       if (selectedTransaction?.id === target.id) {
         setSelectedTransaction(null);
@@ -1096,8 +1095,9 @@ export default function App() {
     try {
       const snapshot = await getDocs(collection(db, "users", user.uid, "transactions"));
 
-      await Promise.all(
-        snapshot.docs.map((docItem) => deleteDoc(doc(db, "users", user.uid, "transactions", docItem.id)))
+      await deleteTransactionsWithTombstone(
+        user.uid,
+        snapshot.docs.map((docItem) => docItem.id)
       );
 
       showToast("Semua riwayat transaksi berhasil dihapus");
@@ -1425,7 +1425,7 @@ export default function App() {
       // instantly even offline; it is sent to the server when the connection is back.
       const batch = writeBatch(db);
       const actor = getCurrentActor();
-      batch.set(doc(db, "users", user.uid, "transactions", transactionId), newTransaction);
+      batch.set(doc(db, "users", user.uid, "transactions", transactionId), withSync(newTransaction));
       cart.forEach((item) => {
         const product = products.find((p) => p.id === item.id);
         if (!product) return;
@@ -2031,6 +2031,7 @@ export default function App() {
 
       await setDoc(doc(db, "users", user.uid, "transactions", selectedTransaction.id), {
         ...selectedTransaction,
+        syncedAt: serverTimestamp(),
 
         returnedAmount: newReturnedAmount,
 

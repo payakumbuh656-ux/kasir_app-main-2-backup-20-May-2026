@@ -10,7 +10,7 @@ files = subprocess.run(["git", "ls-files", "src/*.tsx", "src/*.ts"], cwd=root, c
 src = "".join(open(os.path.join(root, f), encoding="utf-8").read() for f in files)
 
 FAMS = "white|black|slate|gray|zinc|red|rose|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink"
-VAR = r"(?:(?:hover|focus|group-hover|active|disabled|placeholder|focus-within|focus-visible|peer-checked|checked):)*"
+VAR = r"(?:(?:sm|md|lg|xl|2xl|hover|focus|group-hover|active|disabled|placeholder|focus-within|focus-visible|peer-checked|checked):)*"
 PROP = r"(?:bg|text|border|border-[tblrxy]|divide|ring|from|via|to|stroke|fill|placeholder|outline)"
 tok_re = re.compile(rf"(?<![\w:/-])({VAR})({PROP})-({FAMS})(?:-(\d{{2,3}}))?(?:/(\d{{1,3}}))?(?![\w-])")
 tokens = sorted(set(m.group(0) for m in tok_re.finditer(src)), key=lambda t: (":" in t, t))
@@ -122,7 +122,15 @@ def build(prefix, mapper, paper_safe):
         vstr, prop, fam, shade, a = m.groups()
         variants = [v for v in vstr.split(":") if v]
         # translucent white sits on coloured/dark surfaces already: leave it
-        value = None if (fam == "white" and a is not None) else mapper(prop, fam, shade)
+        # translucent white sits on coloured/dark surfaces already: leave it,
+        # except strong white edges (border-white/60+), which glow on dark pages
+        if fam == "white" and a is not None:
+            strong_edge = prop.startswith("border") and int(a) >= 60
+            value = mapper(prop, fam, shade) if (strong_edge and mapper is night) else None
+            if value is not None:
+                a = None
+        else:
+            value = mapper(prop, fam, shade)
         if value is None:
             if not variants:
                 continue

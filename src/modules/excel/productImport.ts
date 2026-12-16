@@ -1,4 +1,5 @@
 import { collection, doc, writeBatch } from "firebase/firestore";
+import { withSync } from "../products/productSync";
 import { db } from "../../lib/firebase";
 import { getCurrentActor } from "../staff/actor";
 import type { Product } from "../../types/product";
@@ -85,7 +86,7 @@ export async function applyProductImport(userId: string, plan: ImportPlan, onPro
     };
     categories.add(product.category);
     units.add(product.unit);
-    ops.push((batch) => batch.set(doc(db, "users", userId, "products", id), product));
+    ops.push((batch) => batch.set(doc(db, "users", userId, "products", id), withSync(product)));
     ops.push((batch) =>
       batch.set(doc(collection(db, "users", userId, "movements")), {
         productId: id,
@@ -110,7 +111,7 @@ export async function applyProductImport(userId: string, plan: ImportPlan, onPro
     if (changes.category) categories.add(changes.category);
     if (changes.unit) units.add(changes.unit);
     ops.push((batch) =>
-      batch.set(doc(db, "users", userId, "products", product.id), { ...changes, updatedAt: now, updatedBy: actor }, { merge: true })
+      batch.set(doc(db, "users", userId, "products", product.id), withSync({ ...changes, updatedAt: now, updatedBy: actor }), { merge: true })
     );
     const fieldChanges: Record<string, unknown> = {};
     if (changes.name) Object.assign(fieldChanges, { nameBefore: product.name, nameAfter: changes.name });

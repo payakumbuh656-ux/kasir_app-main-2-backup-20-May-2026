@@ -20,6 +20,8 @@ import { filterHistoryTransactions, getHistoryRange, getHistorySales, type Histo
 import { formatReceipt } from "./modules/receipt/receiptFormatter";
 import { PrinterService } from "./modules/receipt/printer/PrinterService";
 import LoginScreen from "./components/auth/LoginScreen";
+import { deleteProductWithTombstone, subscribeProducts, withSync } from "./modules/products/productSync";
+import UpdateBanner from "./components/layout/UpdateBanner";
 import ProductExcelMenu from "./components/excel/ProductExcelMenu";
 import PosProductGrid from "./components/pos/PosProductGrid";
 import DashboardView from "./components/dashboard/DashboardView";
@@ -101,6 +103,7 @@ import {
   getDoc,
   getDocs,
   Timestamp,
+  increment,
   doc,
   deleteDoc,
   query,
@@ -681,21 +684,9 @@ export default function App() {
   useEffect(() => {
     if (!user) return;
 
-    const unsubProducts = onSnapshot(
-      collection(db, "users", user.uid, "products"),
-      (snapshot) => {
-        const items = snapshot.docs.map(
-          (doc) =>
-            ({
-              id: doc.id,
-              ...doc.data(),
-            }) as Product
-        );
-
-        setProducts(items);
-      },
-      (error) => handleFirestoreError(error)
-    );
+    // Incremental product sync: full read at most once a day per device, otherwise
+    // only changed products are read from the server (see productSync.ts).
+    const unsubProducts = subscribeProducts(user.uid, setProducts, (error) => handleFirestoreError(error));
 
     getDocs(collection(db, "users", user.uid, "categories"))
       .then((snapshot) => {
@@ -1432,10 +1423,12 @@ export default function App() {
           if (product) {
             const updatedStock = product.stock - item.quantity;
 
-            await setDoc(doc(db, "users", user.uid, "products", product.id), {
-              ...product,
-              stock: updatedStock,
-            });
+            // Atomic decrement: correct even if two cashiers sell the same item at once.
+            await setDoc(
+              doc(db, "users", user.uid, "products", product.id),
+              withSync({ stock: increment(-item.quantity) }),
+              { merge: true }
+            );
 
             try {
               await createStockMovement({
@@ -1541,7 +1534,17 @@ export default function App() {
         },
       };
 
-      await setDoc(doc(db, "users", user.uid, "products", id), productToSave);
+      if (editingProduct) {
+        // Keep fields not in the form, and leave stock alone unless it was edited here,
+        // so a sale on another device is never overwritten.
+        const { stock: _stock, ...withoutStock } = productToSave as typeof productToSave & { stock: number };
+        const stockEdited = Number(productToSave.stock) !== Number(editingProduct.stock);
+        await setDoc(doc(db, "users", user.uid, "products", id), withSync(stockEdited ? productToSave : withoutStock), {
+          merge: true,
+        });
+      } else {
+        await setDoc(doc(db, "users", user.uid, "products", id), withSync(productToSave));
+      }
 
       /**
        * Simpan kategori milik client.
@@ -1688,7 +1691,7 @@ export default function App() {
     if (!productToDelete) return;
 
     try {
-      await deleteDoc(doc(db, "users", user.uid, "products", productToDelete.id));
+      await deleteProductWithTombstone(user.uid, productToDelete.id);
 
       showToast(`"${productToDelete.name}" Berhasil Dihapus!`);
 
@@ -1834,12 +1837,7 @@ export default function App() {
     if (!selectedProduct || !user) return;
 
     try {
-      const updatedProduct = {
-        ...selectedProduct,
-        invoiceDate,
-      };
-
-      await setDoc(doc(db, "users", user.uid, "products", selectedProduct.id), updatedProduct);
+      await setDoc(doc(db, "users", user.uid, "products", selectedProduct.id), withSync({ invoiceDate }), { merge: true });
 
       showToast("Tanggal berdasarkan faktur berhasil diperbarui.");
     } catch (error) {
@@ -1873,12 +1871,11 @@ export default function App() {
     }
 
     try {
-      const updatedProduct = {
-        ...selectedProduct,
-        stock: Number(selectedProduct.stock) + qty,
-      };
-
-      await setDoc(doc(db, "users", user.uid, "products", selectedProduct.id), updatedProduct);
+      await setDoc(
+        doc(db, "users", user.uid, "products", selectedProduct.id),
+        withSync({ stock: increment(qty) }),
+        { merge: true }
+      );
 
       await createStockMovement({
         userId: user.uid,
@@ -1892,7 +1889,7 @@ export default function App() {
         qty: qty,
 
         previousStock: selectedProduct.stock,
-        currentStock: updatedProduct.stock,
+        currentStock: Number(selectedProduct.stock) + qty,
 
         supplier: restockSupplier,
         note: restockNote,
@@ -1952,10 +1949,11 @@ export default function App() {
 
         const updatedStock = previousStock + item.returnQty;
 
-        await setDoc(doc(db, "users", user.uid, "products", item.id), {
-          ...productData,
-          stock: updatedStock,
-        });
+        await setDoc(
+          doc(db, "users", user.uid, "products", item.id),
+          withSync({ stock: increment(item.returnQty) }),
+          { merge: true }
+        );
 
         await createStockMovement({
           userId: user.uid,
@@ -2053,7 +2051,11 @@ export default function App() {
     };
 
     try {
-      await setDoc(doc(db, "users", user.uid, "products", selectedProduct.id), updatedProduct);
+      await setDoc(
+        doc(db, "users", user.uid, "products", selectedProduct.id),
+        withSync({ stock: increment(-qty) }),
+        { merge: true }
+      );
 
       setProducts((prev) => prev.map((item) => (item.id === updatedProduct.id ? updatedProduct : item)));
 
@@ -2110,7 +2112,8 @@ export default function App() {
     };
 
     try {
-      await setDoc(doc(db, "users", user.uid, "products", selectedProduct.id), updatedProduct);
+      // Stock opname: the physical count is the new stock (absolute by design).
+      await setDoc(doc(db, "users", user.uid, "products", selectedProduct.id), withSync({ stock: currentStock }), { merge: true });
 
       setProducts((prev) => prev.map((item) => (item.id === updatedProduct.id ? updatedProduct : item)));
 
@@ -2184,6 +2187,7 @@ export default function App() {
       }`}
     >
       {/* Sidebar Navigation */}
+      <UpdateBanner />
       <AppSidebar
         view={view}
         onNavigate={(next) => setView(next)}

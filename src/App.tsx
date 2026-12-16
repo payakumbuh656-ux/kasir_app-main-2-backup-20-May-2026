@@ -1,12 +1,9 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback, useDeferredValue } from "react";
+import React, { lazy, Suspense, useState, useEffect, useRef, useMemo, useCallback, useDeferredValue } from "react";
 import { truncateText } from "./lib/truncateText";
 import { useIncrementalList } from "./hooks/useIncrementalList";
 import useBarcodeScanner from "./core/useBarcodeScanner";
 import { createStockMovement } from "./services/stockMovement";
 import { createReturn } from "./modules/returns/returnService";
-import StockMovementTimeline from "./components/StockMovementTimeline";
-import ProductImagePicker from "./components/ProductImagePicker";
-import ProductEditorModal from "./components/ProductEditorModal";
 import CategoryCombobox from "./components/CategoryCombobox";
 import UnitCombobox from "./components/UnitCombobox";
 import ProductImagePanel from "./components/ProductImagePanel";
@@ -14,7 +11,6 @@ import PageContainer from "./components/PageContainer";
 import Receipt from "./modules/receipt/Receipt";
 import { getReceiptConfig, setReceiptConfig } from "./modules/receipt/receiptConfig";
 import HistoryToolbar from "./components/history/HistoryToolbar";
-import CashDashboard from "./components/dashboard/CashDashboard";
 import HistorySummary from "./components/history/HistorySummary";
 import HistoryDeleteDialog from "./components/history/HistoryDeleteDialog";
 import { filterHistoryTransactions, getHistoryRange, getHistorySales, type HistoryPreset, type HistoryRange } from "./components/history/historyRange";
@@ -28,19 +24,13 @@ import { toNetSale } from "./modules/reports/netSales";
 import UpdateBanner from "./components/layout/UpdateBanner";
 import ProductExcelMenu from "./components/excel/ProductExcelMenu";
 import PosProductGrid from "./components/pos/PosProductGrid";
-import DashboardView from "./components/dashboard/DashboardView";
 import AppLoader from "./components/layout/AppLoader";
 import AppSidebar from "./components/layout/AppSidebar";
 import { GoogleSignIn } from "@capawesome/capacitor-google-sign-in";
 
 // Web OAuth client of the Firebase project (google-services.json, client_type 3).
 const GOOGLE_WEB_CLIENT_ID = "118173796227-a1udpbo8herjkqojj2qqbrb428gvh7j6.apps.googleusercontent.com";
-import StoreSettings from "./components/settings/StoreSettings";
-import SettingsMenu from "./components/settings/SettingsMenu";
-import PrinterSettings from "./components/settings/PrinterSettings";
-import StaffSettings from "./components/settings/StaffSettings";
 import { subscribeStaff, verifyStaffPin } from "./modules/staff/service";
-import InvoiceCalendar from "./components/InvoiceCalendar";
 import { DEFAULT_CATEGORIES } from "./constants/defaultCategories";
 import { DEFAULT_UNITS } from "./constants/defaultUnits";
 import { verifyOwnerPin, hasOwnerPin, setOwnerPin } from "./modules/owner";
@@ -56,16 +46,11 @@ import {
   getCurrentMode,
   resetSessionMemory,
 } from "./modules/staff/session";
-import SecuritySettings from "./components/settings/SecuritySettings";
-import SettingsPage from "./components/settings/SettingsPage";
 import OperatorGate from "./components/auth/OperatorGate";
 import OwnerPinModal from "./components/auth/OwnerPinModal";
 import OperatorCard from "./components/auth/OperatorCard";
 import type { Product } from "./types/product";
 import type { CartItem } from "./types/cart";
-import { ResponsiveContainer, LineChart, Line, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from "recharts";
-import { DayPicker } from "react-day-picker";
-import "react-day-picker/dist/style.css";
 
 import {
   ShoppingCart,
@@ -118,11 +103,29 @@ import {
   where,
 } from "firebase/firestore";
 
-import StockInspector from "./components/StockInspector";
-import StockTable from "./components/StockTable";
 import RestockModal from "./components/RestockModal";
 import ReduceStockModal from "./components/ReduceStockModal";
 import AdjustmentModal from "./components/AdjustmentModal";
+
+// Screens a cashier rarely needs are loaded on demand (and pre-loaded when the PC is idle),
+// so weak PCs start the cashier screen faster.
+const loadDashboardView = () => import("./components/dashboard/DashboardView");
+const DashboardView = lazy(loadDashboardView);
+const loadSettingsPage = () => import("./components/settings/SettingsPage");
+const SettingsPage = lazy(loadSettingsPage);
+const loadStockInspector = () => import("./components/StockInspector");
+const StockInspector = lazy(loadStockInspector);
+const loadInvoiceCalendar = () => import("./components/InvoiceCalendar");
+const InvoiceCalendar = lazy(loadInvoiceCalendar);
+const preloadScreens = () => {
+  loadDashboardView();
+  loadSettingsPage();
+  loadStockInspector();
+  loadInvoiceCalendar();
+};
+const screenFallback = (
+  <div className="flex flex-1 items-center justify-center p-10 text-sm font-semibold text-slate-400">Memuat…</div>
+);
 
 const handleFirestoreError = (error: any) => {
   console.error("FIRESTORE ERROR");
@@ -1805,6 +1808,14 @@ export default function App() {
     [products]
   );
 
+  // Pre-load the other screens once the cashier screen is up and the PC is idle.
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    const idle = (window as any).requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1500));
+    const handle = idle(preloadScreens, { timeout: 5000 });
+    return () => ((window as any).cancelIdleCallback ?? window.clearTimeout)(handle);
+  }, [isLoggedIn]);
+
   // Real connection state for the sidebar badge (sales still work offline).
   const [isOnline, setIsOnline] = useState(() => navigator.onLine);
   useEffect(() => {
@@ -2798,7 +2809,8 @@ export default function App() {
                 <div className="fixed inset-0 z-40 bg-transparent" onClick={() => setSelectedProductId(null)} />
 
                 {showInvoiceCalendar && (
-                  <InvoiceCalendar
+                  <Suspense fallback={null}>
+<InvoiceCalendar
                     value={draftInvoiceDate ? new Date(draftInvoiceDate) : undefined}
                     onCancel={() => {
                       setDraftInvoiceDate(selectedProduct?.invoiceDate ?? "");
@@ -2806,13 +2818,15 @@ export default function App() {
                     }}
                     onSave={handleInvoiceCalendarSave}
                   />
+</Suspense>
                 )}
 
                 <div
                   key={selectedProduct?.id}
                   className="fixed inset-y-0 right-0 z-50 w-[390px] h-dvh animate-in fade-in slide-in-from-right-2 duration-150"
                 >
-                  <StockInspector
+                  <Suspense fallback={null}>
+<StockInspector
                     selectedProduct={selectedProduct}
                     onClose={() => setSelectedProductId(null)}
                     onEdit={handleInspectorEdit}
@@ -2829,6 +2843,7 @@ export default function App() {
                     }}
                     movements={selectedMovements}
                   />
+</Suspense>
                 </div>
               </>
             )}
@@ -3344,7 +3359,8 @@ export default function App() {
         )}
 
         {view === "dashboard" && canAccess("dashboard") && (
-          <DashboardView
+          <Suspense fallback={screenFallback}>
+<DashboardView
             ownerPeriod={ownerPeriod}
             setOwnerPeriod={setOwnerPeriod}
             todaySales={todaySales}
@@ -3365,11 +3381,13 @@ export default function App() {
             salesChartData={salesChartData}
             topProducts={yearReport?.ready ? yearReport.top : topProducts}
           />
+</Suspense>
         )}
 
         {view === "settings" && getCurrentMode(user?.uid ?? "") === "OWNER" && (
           <div className="p-8 overflow-y-auto flex-1">
-            <SettingsPage
+            <Suspense fallback={screenFallback}>
+<SettingsPage
               settingsTab={settingsTab}
               setSettingsTab={setSettingsTab}
               setupStoreName={setupStoreName}
@@ -3384,6 +3402,7 @@ export default function App() {
               handleSaveStore={handleSaveStore}
               showToast={showToast}
             />
+</Suspense>
           </div>
         )}
       </main>

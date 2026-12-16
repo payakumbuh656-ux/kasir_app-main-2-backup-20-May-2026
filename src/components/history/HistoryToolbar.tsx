@@ -1,7 +1,8 @@
-import { useState, type ReactNode } from "react";
+import { lazy, Suspense, useState, type ReactNode } from "react";
 import { CalendarDays, Filter } from "lucide-react";
-import HistoryDatePicker from "./HistoryDatePicker";
 import { formatHistoryDate, historyPresets, type HistoryPreset, type HistoryRange } from "./historyRange";
+
+const HistoryDatePicker = lazy(() => import("./HistoryDatePicker"));
 
 export default function HistoryToolbar({
   preset,
@@ -80,7 +81,8 @@ export default function HistoryToolbar({
         </div>
       </div>
       {calendarOpen && (
-        <HistoryDatePicker
+        <Suspense fallback={null}>
+<HistoryDatePicker
           range={range}
           darkMode={darkMode}
           onCancel={() => setCalendarOpen(false)}
@@ -89,6 +91,7 @@ export default function HistoryToolbar({
             setCalendarOpen(false);
           }}
         />
+</Suspense>
       )}
     </>
   );

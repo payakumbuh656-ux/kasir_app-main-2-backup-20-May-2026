@@ -37,8 +37,13 @@
     html.theme-night .ui-btn-soft:hover { background: #283046; }
     html.theme-night .ui-chip { background: #151a28; border-color: #2b3348; color: #b0b8c9; }
     html.theme-night .ui-chip:hover { border-color: rgba(129, 140, 248, 0.5); color: var(--color-indigo-300); }
-    html.theme-night .ui-chip-active, html.theme-night .ui-chip-active:hover { background: var(--color-indigo-600); border-color: var(--color-indigo-500); color: #fff; box-shadow: 0 6px 18px rgba(79, 70, 229, 0.35); }
+    html.theme-night .ui-chip-active, html.theme-night .ui-chip-active:hover { background: var(--color-indigo-600); border-color: var(--color-indigo-500); color: #fff; box-shadow: none; }
     html.theme-night .shadow-soft { box-shadow: 0 1px 0 rgba(255,255,255,0.03) inset, 0 4px 14px rgba(0,0,0,0.25); }
+    /* Coloured "glow" shadows (shadow-indigo-200 etc.) look like a halo on dark: plain dark shadow instead */
+    html.theme-night [class*="shadow-indigo-"], html.theme-night [class*="shadow-violet-"],
+    html.theme-night [class*="shadow-purple-"], html.theme-night [class*="shadow-blue-"],
+    html.theme-night [class*="shadow-emerald-"], html.theme-night [class*="shadow-red-"],
+    html.theme-night [class*="shadow-green-"] { --tw-shadow-color: rgba(0, 0, 0, 0.35); }
     html.theme-night select option { background: #151a28; color: #e3e7f0; }
     html.theme-night ::-webkit-scrollbar-thumb { background: #2d3549; }
   }

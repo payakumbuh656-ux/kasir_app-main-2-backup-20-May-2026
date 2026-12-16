@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { CalendarDays, Filter } from "lucide-react";
 import HistoryDatePicker from "./HistoryDatePicker";
 import { formatHistoryDate, historyPresets, type HistoryPreset, type HistoryRange } from "./historyRange";
@@ -9,12 +9,14 @@ export default function HistoryToolbar({
   darkMode,
   onPresetChange,
   onRangeChange,
+  actions,
 }: {
   preset: HistoryPreset;
   range: HistoryRange;
   darkMode: boolean;
   onPresetChange: (preset: Exclude<HistoryPreset, "custom">) => void;
   onRangeChange: (range: HistoryRange) => void;
+  actions?: ReactNode;
 }) {
   const [calendarOpen, setCalendarOpen] = useState(false);
   const panel = darkMode ? "border-slate-800 bg-slate-900" : "border-slate-200 bg-white";
@@ -52,7 +54,7 @@ export default function HistoryToolbar({
           </button>
         </div>
         <div
-          className={`flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2 rounded-2xl border p-3 ${panel}`}
+          className={`flex min-w-0 flex-1 flex-wrap items-center gap-2 rounded-2xl border p-3 ${panel}`}
         >
           <button
             type="button"
@@ -65,7 +67,6 @@ export default function HistoryToolbar({
             <span>{formatHistoryDate(range.from)}</span>
             <span className="text-slate-400">–</span>
             <span>{formatHistoryDate(range.to)}</span>
-            <CalendarDays size={15} className="hidden shrink-0 sm:block" />
           </button>
           <button
             type="button"
@@ -75,6 +76,7 @@ export default function HistoryToolbar({
           >
             <Filter size={15} /> Filter
           </button>
+          {actions && <div className="ml-auto flex items-center gap-2">{actions}</div>}
         </div>
       </div>
       {calendarOpen && (

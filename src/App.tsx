@@ -288,7 +288,8 @@ export default function App() {
     }
   }, []);
 
-  const [darkMode, setDarkMode] = useState(localStorage.getItem("theme") === "dark");
+  // Dark mode was only partly styled; the app stays in the light theme for now.
+  const [darkMode, setDarkMode] = useState(false);
 
   function handleEndShift() {
     const user = auth.currentUser;
@@ -1167,6 +1168,7 @@ export default function App() {
       showToast("Profil toko berhasil disimpan!");
     } catch (error) {
       console.error(error);
+      showToast("Gagal menyimpan profil toko. Coba lagi.");
     }
   };
 
@@ -2465,50 +2467,6 @@ export default function App() {
         {/* VIEW: STOCK MANAGEMENT */}
         {view === "stock" && canAccess("inventory") && (
           <div className="p-4 md:p-6 xl:p-8 overflow-y-auto flex-1">
-            <header className="flex justify-end gap-3 mb-5">
-              {user && (
-                <ProductExcelMenu
-                  userId={user.uid}
-                  products={products}
-                  storeName={storeName}
-                  categories={categories}
-                  units={units}
-                  canImport={canAccess("editProduct")}
-                  notify={showToast}
-                />
-              )}
-
-              {canAccess("editProduct") && (
-                <button
-                  onClick={() => {
-                    setEditingProduct(null);
-                    setNewProduct({
-                      id: "",
-                      barcode: "",
-                      name: "",
-                      supplier: "",
-                      price: 0,
-                      modal: 0,
-                      stock: 0,
-                      initialStock: 0,
-                      category: "",
-                      unit: "PCS",
-
-                      invoiceDate: "",
-                      invoiceNumber: "",
-                      invoiceNote: "",
-                    });
-
-                    setIsAddingProduct(true);
-                    setIsImagePanelOpen(false);
-                  }}
-                  className="w-full md:w-auto flex items-center justify-center space-x-2 px-6 py-3 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition-all"
-                >
-                  <Plus size={20} />
-                  <span>Tambah Barang Baru</span>
-                </button>
-              )}
-            </header>
 
             <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
               <div className="bg-white rounded-3xl p-5 border border-slate-200">
@@ -2576,6 +2534,51 @@ export default function App() {
                   <option value="stock-low">Stok Terendah</option>
                   <option value="stock-high">Stok Tertinggi</option>
                 </select>
+
+                <div className="flex gap-3">
+              {user && (
+                <ProductExcelMenu
+                  userId={user.uid}
+                  products={products}
+                  storeName={storeName}
+                  categories={categories}
+                  units={units}
+                  canImport={canAccess("editProduct")}
+                  notify={showToast}
+                />
+              )}
+
+              {canAccess("editProduct") && (
+                <button
+                  onClick={() => {
+                    setEditingProduct(null);
+                    setNewProduct({
+                      id: "",
+                      barcode: "",
+                      name: "",
+                      supplier: "",
+                      price: 0,
+                      modal: 0,
+                      stock: 0,
+                      initialStock: 0,
+                      category: "",
+                      unit: "PCS",
+
+                      invoiceDate: "",
+                      invoiceNumber: "",
+                      invoiceNote: "",
+                    });
+
+                    setIsAddingProduct(true);
+                    setIsImagePanelOpen(false);
+                  }}
+                  className="flex items-center justify-center gap-2 px-5 py-3 bg-indigo-600 text-white rounded-2xl font-bold hover:bg-indigo-700 transition-colors whitespace-nowrap"
+                >
+                  <Plus size={18} />
+                  <span>Tambah Barang</span>
+                </button>
+              )}
+                </div>
               </div>
             </div>
 
@@ -3059,7 +3062,15 @@ export default function App() {
         {/* VIEW: HISTORY TRANSAKSI */}
         {view === "history" && canAccess("salesHistory") && (
           <div className="w-full max-w-[1800px] mx-auto px-4 sm:px-5 md:px-6 lg:px-8 xl:px-10 2xl:px-12 py-6 overflow-y-auto flex-1">
-            <header className="flex flex-wrap items-center justify-end gap-3 mb-5">
+
+            <HistoryToolbar
+              preset={historyPreset}
+              range={historyRange}
+              darkMode={darkMode}
+              onPresetChange={(preset) => { setHistoryToday(new Date()); setHistoryPreset(preset); }}
+              onRangeChange={(range) => { setHistoryCustomRange(range); setHistoryPreset("custom"); }}
+              actions={
+                <>
               <button
                 type="button"
                 onClick={async () => {
@@ -3087,27 +3098,21 @@ export default function App() {
                   }
                 }}
                 disabled={historyTransactions.length === 0}
-                className="ui-btn-outline gap-2"
+                className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 disabled:opacity-50"
               >
-                <FileSpreadsheet size={18} className="text-emerald-600" />
-                Export Excel
+                <FileSpreadsheet size={15} className="text-emerald-600" />
+                Export
               </button>
 
               <button
                 onClick={handleDeleteAllTransactions}
                 disabled={historyDeleteBusy || historyDeleteAllBusy}
-                className="ui-btn border-[1.5px] border-red-200 bg-white text-red-600 hover:bg-red-50 disabled:cursor-wait"
+                className="inline-flex h-10 items-center gap-2 rounded-xl border border-red-200 bg-white px-3 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:cursor-wait"
               >
-                🗑 Hapus Semua
+                <Trash2 size={15} /> Hapus semua
               </button>
-            </header>
-
-            <HistoryToolbar
-              preset={historyPreset}
-              range={historyRange}
-              darkMode={darkMode}
-              onPresetChange={(preset) => { setHistoryToday(new Date()); setHistoryPreset(preset); }}
-              onRangeChange={(range) => { setHistoryCustomRange(range); setHistoryPreset("custom"); }}
+                </>
+              }
             />
 
             <div className="space-y-4">
@@ -3295,6 +3300,8 @@ export default function App() {
               role={role}
               darkMode={darkMode}
               setDarkMode={setDarkMode}
+              storeLogo={storeLogo}
+              setStoreLogo={setStoreLogo}
               handleSaveStore={handleSaveStore}
               showToast={showToast}
             />

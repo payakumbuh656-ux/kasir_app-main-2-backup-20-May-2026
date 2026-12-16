@@ -48,8 +48,17 @@ export default function DashboardView({
 }: DashboardViewProps) {
   return (
     <div className="p-4 md:p-6 xl:p-8 overflow-y-auto flex-1">
-      <header className="flex flex-wrap items-center justify-end gap-4 mb-5">
-
+      <header className="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <p className="text-sm text-slate-500">
+          Ringkasan{" "}
+          <span className="font-semibold text-slate-700">
+            {ownerPeriod === "today"
+              ? new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+              : ownerPeriod === "month"
+                ? new Date().toLocaleDateString("id-ID", { month: "long", year: "numeric" })
+                : `Tahun ${new Date().getFullYear()}`}
+          </span>
+        </p>
 
         <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
           {[

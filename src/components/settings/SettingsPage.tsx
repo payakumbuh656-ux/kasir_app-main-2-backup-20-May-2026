@@ -22,7 +22,10 @@ interface SettingsPageProps {
   darkMode: boolean;
   setDarkMode: Dispatch<SetStateAction<boolean>>;
 
-  handleSaveStore: () => void;
+  storeLogo: string;
+  setStoreLogo: Dispatch<SetStateAction<string>>;
+
+  handleSaveStore: () => void | Promise<void>;
 
   showToast: (message: string) => void;
 }
@@ -39,6 +42,9 @@ export default function SettingsPage({
 
   darkMode,
   setDarkMode,
+
+  storeLogo,
+  setStoreLogo,
 
   handleSaveStore,
 
@@ -57,6 +63,8 @@ export default function SettingsPage({
           role={role}
           darkMode={darkMode}
           setDarkMode={setDarkMode}
+          storeLogo={storeLogo}
+          setStoreLogo={setStoreLogo}
           handleSaveStore={handleSaveStore}
         />
       )}
@@ -65,7 +73,7 @@ export default function SettingsPage({
 
       {settingsTab === "staff" && <StaffSettings showToast={showToast} />}
 
-      {settingsTab === "security" && <SecuritySettings />}
+      {settingsTab === "security" && <SecuritySettings showToast={showToast} onManageStaff={() => setSettingsTab("staff")} />}
 
       {settingsTab === "update" && <SoftwareUpdate />}
     </>

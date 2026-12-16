@@ -31,7 +31,7 @@ export const SETTINGS_MENUS: SettingsMenuItem[] = [
   },
   {
     id: "security",
-    title: "Security",
+    title: "Keamanan",
     subtitle: "PIN & Hak Akses",
     icon: ShieldCheck,
   },

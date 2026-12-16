@@ -12,20 +12,22 @@
 import { useEffect, useState } from "react";
 import { collection, deleteDoc, doc, getDocs, query, setDoc, where, writeBatch } from "firebase/firestore";
 import { db } from "../../lib/firebase";
+import { toNetSale } from "./netSales";
 
 export interface MonthSummary {
   month: string; // YYYY-MM
   count: number;
   total: number;
   items: Record<string, { q: number; r: number; n?: string }>;
-  version: 1;
+  version: 2; // 2 = amounts and quantities after returns
 }
 
 export const monthKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 
 function summarize(month: string, transactions: any[]): MonthSummary {
-  const summary: MonthSummary = { month, count: 0, total: 0, items: {}, version: 1 };
-  for (const t of transactions) {
+  const summary: MonthSummary = { month, count: 0, total: 0, items: {}, version: 2 };
+  for (const raw of transactions) {
+    const t = toNetSale(raw);
     summary.count += 1;
     summary.total += Number(t.total) || 0;
     for (const item of (t.items as any[]) || []) {
@@ -88,7 +90,7 @@ export function useYearSummary(uid: string | undefined, enabled: boolean, today:
         const snapshot = await getDocs(query(ref, where("month", ">=", months[0]), where("month", "<=", months[months.length - 1])));
         snapshot.docs.forEach((item) => {
           const data = item.data() as MonthSummary;
-          if (data?.version === 1) found.set(data.month, data);
+          if (data?.version === 2) found.set(data.month, data);
         });
       }
 

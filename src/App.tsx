@@ -24,6 +24,7 @@ import LoginScreen from "./components/auth/LoginScreen";
 import { deleteProductWithTombstone, subscribeProducts, withSync } from "./modules/products/productSync";
 import { deleteTransactionsWithTombstone, subscribeTransactions } from "./modules/transactions/transactionSync";
 import { clearMonthSummaries, invalidateMonthSummary, useYearSummary } from "./modules/reports/monthlySummary";
+import { toNetSale } from "./modules/reports/netSales";
 import UpdateBanner from "./components/layout/UpdateBanner";
 import ProductExcelMenu from "./components/excel/ProductExcelMenu";
 import PosProductGrid from "./components/pos/PosProductGrid";
@@ -417,6 +418,9 @@ export default function App() {
 
   const textSecondary = darkMode ? "text-slate-400" : "text-slate-500";
 
+  // Report math uses sales after returns (Riwayat already shows net totals).
+  const reportTransactions = useMemo(() => transactions.map(toNetSale), [transactions]);
+
   const {
     todaySales,
     yesterday,
@@ -436,7 +440,7 @@ export default function App() {
     bestSeller,
   } = useMemo(() => {
     const productById = new Map(products.map((p) => [p.id, p]));
-    const todaySales = transactions
+    const todaySales = reportTransactions
       .filter((t) => {
         const trxDate = new Date(t.date);
 
@@ -451,7 +455,7 @@ export default function App() {
     const yesterday = new Date();
     yesterday.setDate(yesterday.getDate() - 1);
 
-    const yesterdaySales = transactions
+    const yesterdaySales = reportTransactions
       .filter((t) => {
         const trxDate = new Date(t.date);
 
@@ -466,7 +470,7 @@ export default function App() {
     const salesGrowth =
       yesterdaySales > 0 ? ((todaySales - yesterdaySales) / yesterdaySales) * 100 : todaySales > 0 ? 100 : 0;
 
-    const todayTransactions = transactions.filter((t) => {
+    const todayTransactions = reportTransactions.filter((t) => {
       const trxDate = new Date(t.date);
 
       return (
@@ -476,7 +480,7 @@ export default function App() {
       );
     }).length;
 
-    const yesterdayTransactions = transactions.filter((t) => {
+    const yesterdayTransactions = reportTransactions.filter((t) => {
       const trxDate = new Date(t.date);
 
       return (
@@ -493,7 +497,7 @@ export default function App() {
           ? 100
           : 0;
 
-    const monthSales = transactions
+    const monthSales = reportTransactions
       .filter((t) => {
         const trxDate = new Date(t.date);
         const now = new Date();
@@ -502,7 +506,7 @@ export default function App() {
       })
       .reduce((acc, t) => acc + t.total, 0);
 
-    const filteredTransactions = transactions.filter((t) => {
+    const filteredTransactions = reportTransactions.filter((t) => {
       const trxDate = new Date(t.date);
       const now = new Date();
 
@@ -531,7 +535,7 @@ export default function App() {
         weekday: "short",
       });
 
-      const dayTransactions = transactions.filter((t) => {
+      const dayTransactions = reportTransactions.filter((t) => {
         const trxDate = new Date(t.date);
 
         return (
@@ -560,7 +564,7 @@ export default function App() {
       return acc + profit;
     }, 0);
 
-    const yesterdayProfit = transactions
+    const yesterdayProfit = reportTransactions
       .filter((t) => {
         const trxDate = new Date(t.date);
 
@@ -590,7 +594,7 @@ export default function App() {
     const bestSeller = (() => {
       const counts: Record<string, number> = {};
 
-      transactions.forEach((t) => {
+      reportTransactions.forEach((t) => {
         t.items.forEach((item: any) => {
           counts[item.name] = (counts[item.name] || 0) + item.quantity;
         });
@@ -602,7 +606,7 @@ export default function App() {
     })();
 
     return { todaySales, yesterday, yesterdaySales, salesGrowth, todayTransactions, yesterdayTransactions, transactionGrowth, monthSales, filteredTransactions, totalTransactions, salesChartData, totalProfit, yesterdayProfit, profitGrowth, averageTransaction, bestSeller };
-  }, [transactions, products, ownerPeriod]);
+  }, [reportTransactions, products, ownerPeriod]);
 
   // Firebase Sync
   useEffect(() => {
@@ -1745,16 +1749,16 @@ export default function App() {
 
   const topProducts = useMemo(() => {
     const soldById = new Map<string, number>();
-    for (const trx of transactions) {
+    for (const trx of reportTransactions) {
       for (const item of trx.items as any[]) {
         soldById.set(item.id, (soldById.get(item.id) || 0) + (item.quantity || 0));
       }
     }
     return products
-      .map((product) => ({ ...product, sold: soldById.get(product.id) || 0 }))
+      .map((product) => ({ ...product, sold: Math.round(soldById.get(product.id) || 0) }))
       .sort((a, b) => b.sold - a.sold)
       .slice(0, 5);
-  }, [transactions, products]);
+  }, [reportTransactions, products]);
 
   // "Tahun Ini": closed months from monthly summaries (≤ 11 small reads) + this month live.
   const yearSummary = useYearSummary(user?.uid, ownerPeriod === "year", historyToday, legacyTransactions);
@@ -1762,7 +1766,7 @@ export default function App() {
     if (ownerPeriod !== "year") return null;
     if (!yearSummary.ready) return { ready: false as const };
     const now = new Date();
-    const current = transactions.filter((t) => {
+    const current = reportTransactions.filter((t) => {
       const d = new Date(t.date);
       return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
     });
@@ -1786,11 +1790,11 @@ export default function App() {
     let profit = 0;
     sold.forEach((v, id) => (profit += v.r - modalOf(id) * v.q));
     const top = products
-      .map((product) => ({ ...product, sold: sold.get(product.id)?.q || 0 }))
+      .map((product) => ({ ...product, sold: Math.round(sold.get(product.id)?.q || 0) }))
       .sort((a, b) => b.sold - a.sold)
       .slice(0, 5);
     return { ready: true as const, total, count, profit, average: count ? total / count : 0, top };
-  }, [ownerPeriod, yearSummary, transactions, products]);
+  }, [ownerPeriod, yearSummary, reportTransactions, products]);
 
   const lowStockProducts = useMemo(
     () =>
@@ -2079,7 +2083,14 @@ export default function App() {
         netTotal: newNetTotal,
 
         status: newStatus,
+
+        // Per item, so reports subtract exactly what came back.
+        returnedItems: returnItems.reduce(
+          (acc: Record<string, number>, item: any) => ({ ...acc, [item.id]: (acc[item.id] || 0) + Number(item.returnQty || 0) }),
+          { ...((selectedTransaction as any).returnedItems || {}) }
+        ),
       });
+      invalidateMonthSummary(user.uid, Number(selectedTransaction.date));
 
       showToast("Return berhasil.");
 

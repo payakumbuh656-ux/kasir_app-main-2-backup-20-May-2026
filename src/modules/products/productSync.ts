@@ -26,6 +26,9 @@ import { db } from "../../lib/firebase";
 import type { Product } from "../../types/product";
 
 const FULL_SYNC_EVERY_MS = 24 * 60 * 60 * 1000;
+// Until every open tab has reloaded into this version (older tabs write without
+// syncedAt), keep the old full-read behaviour.
+const INCREMENTAL_FROM = Date.parse("2026-12-20T00:00:00+07:00");
 const OVERLAP_MS = 2 * 60 * 1000; // re-read a small overlap; duplicates are harmless
 const storageKey = (uid: string) => `indotech_product_sync_v1_${uid}`;
 
@@ -114,7 +117,7 @@ export function subscribeProducts(
     );
   };
 
-  const fullDue = !state || Date.now() - state.fullAt > FULL_SYNC_EVERY_MS || Date.now() < state.fullAt;
+  const fullDue = Date.now() < INCREMENTAL_FROM || !state || Date.now() - state.fullAt > FULL_SYNC_EVERY_MS || Date.now() < state.fullAt;
   if (fullDue) {
     startFull();
     return () => stops.forEach((stop) => stop());
@@ -138,13 +141,16 @@ export function subscribeProducts(
         cached = toProducts(snapshot);
         if (!checkedCache) {
           checkedCache = true;
-          // Cache looks incomplete (cleared or evicted): fall back to a full read.
-          if (snapshot.size < Math.floor(state.count * 0.9)) {
+          // Cache is missing products (cleared or evicted): fall back to a full read.
+          if (snapshot.size < state.count) {
             stops.splice(0).forEach((stop) => stop());
             if (!stopped) startFull();
             return;
           }
         }
+        // Keep the expected count current (it also drops when a product is deleted).
+        const current = readState(uid);
+        if (current && !snapshot.metadata.hasPendingWrites) writeState(uid, { ...current, count: snapshot.size });
         emit();
       },
       onError
@@ -169,7 +175,7 @@ export function subscribeProducts(
     if (snapshot.metadata.fromCache) return;
     lastSync = newestSync(snapshot, lastSync);
     const current = readState(uid);
-    writeState(uid, { lastSync, fullAt: current?.fullAt ?? state.fullAt, count: Math.max(current?.count ?? 0, cached.length) });
+    writeState(uid, { lastSync, fullAt: current?.fullAt ?? state.fullAt, count: current?.count ?? state.count });
   };
   stops.push(onSnapshot(query(productsRef, where("syncedAt", ">=", since)), { includeMetadataChanges: true }, remember, onError));
   stops.push(onSnapshot(query(deletedRef, where("syncedAt", ">=", since)), { includeMetadataChanges: true }, remember, onError));
